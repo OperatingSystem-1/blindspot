@@ -1,0 +1,45 @@
+{
+  "name": "destiny-onion-mcp",
+  "version": "1.0.0",
+  "description": "Destiny World Model v2.5 MCP Server: Apply Marc Andreessen's Onion Theory of Risk to your startup from Claude, Cursor, Windsurf, or Antigravity.",
+  "type": "module",
+  "bin": {
+    "destiny-onion-mcp": "./bin/destiny-onion-mcp.mjs"
+  },
+  "main": "./src/engine/destiny-v25.mjs",
+  "exports": {
+    ".": "./src/engine/destiny-v25.mjs",
+    "./mcp": "./src/mcp/protocol.mjs",
+    "./taxonomy": "./src/engine/taxonomy.mjs"
+  },
+  "scripts": {
+    "start": "node bin/destiny-onion-mcp.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "dev:worker": "env -u CLOUDFLARE_API_TOKEN -u CF_API_TOKEN wrangler dev",
+    "deploy:worker": "env -u CLOUDFLARE_API_TOKEN -u CF_API_TOKEN wrangler deploy"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "startup",
+    "onion-theory-of-risk",
+    "world-model",
+    "bayesian",
+    "sobol",
+    "conformal-prediction",
+    "destiny",
+    "mitosis",
+    "claude",
+    "cursor"
+  ],
+  "author": "Mitosis Labs <hello@mitosislabs.ai>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OperatingSystem-1/destiny-onion-mcp.git"
+  },
+  "homepage": "https://onion.mitosislabs.ai",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

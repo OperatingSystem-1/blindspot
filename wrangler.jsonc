@@ -1,0 +1,34 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "destiny-onion-mcp",
+  "account_id": "c577c2ba1ea2cede6782d3b68c262e52",
+  "main": "src/worker/index.mjs",
+  "compatibility_date": "2026-12-15",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "destiny-onion-db",
+      "database_id": "fc65961b-860c-4011-b458-565ad1ad1ce8",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "onion.mitosislabs.ai",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    "SITE_URL": "https://onion.mitosislabs.ai",
+    "GITHUB_URL": "https://github.com/OperatingSystem-1/destiny-onion-mcp"
+  }
+}
