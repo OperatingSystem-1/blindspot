@@ -70,9 +70,9 @@ function createInitialState(sessionId) {
 export function buildAgentPrompt(sessionId, siteUrl) {
   const origin = siteUrl.replace(/\/$/, "");
   return [
-    `Help me get my Onion Score and reality-proof my startup idea (live session ${sessionId}).`,
+    `Help me run Blindspot to get my Onion Score and reality-proof my startup idea (live session ${sessionId}).`,
     ``,
-    `1. Read the session runbook at ${origin}/api/sessions/${sessionId}/guide (or use the destiny-onion MCP with session_id "${sessionId}").`,
+    `1. Read the session runbook at ${origin}/api/sessions/${sessionId}/guide (or use the blindspot MCP with session_id "${sessionId}").`,
     `2. Inspect the files, notes, repo, metrics, and tools you already have access to on my machine across all 7 Onion Theory of Risk layers (L1 Founder Focus through L7 Runway). Count only real verifiable proof, never fabricate traction.`,
     `3. Stream your findings, each layer score, and any blank-filling questions to session ${sessionId} as you go so I can watch my onion score populate and answer your questions directly on the page.`,
     `4. Run the Destiny v2.5 model locally on my machine and push the final Onion Score brief to session ${sessionId}.`
@@ -90,7 +90,7 @@ export function buildAgentGuide(sessionId, siteUrl) {
   ).join("\n");
 
   return [
-    `# Destiny Onion Live Session Runbook (${sessionId})`,
+    `# Blindspot Live Session Runbook (${sessionId})`,
     ``,
     `Your job: help the founder reality-proof their startup idea using the files and tools you already have access to on their machine, ask them questions ON THE PAGE whenever key facts are missing, and compute their final Onion Score using the deterministic Destiny v2.5 model running **locally on their machine**.`,
     ``,
@@ -105,8 +105,8 @@ export function buildAgentGuide(sessionId, siteUrl) {
     ``,
     `## Step-by-Step Live Sync Protocol`,
     ``,
-    `### Option A: Using the Local Destiny Onion MCP (Recommended if installed or via stdio)`,
-    `If you have the \`destiny-onion\` MCP connected (or add it locally with \`npx -y github:OperatingSystem-1/destiny-onion-mcp --session ${sessionId} --sync-url ${origin}\`):`,
+    `### Option A: Using the Local Blindspot MCP (Recommended if installed or via stdio)`,
+    `If you have the \`blindspot\` MCP connected (or add it locally with \`npx -y github:OperatingSystem-1/blindspot --session ${sessionId} --sync-url ${origin}\`):`,
     `1. Call \`get_onion_taxonomy\` to review the checklist.`,
     `2. Call \`publish_onion_progress\` with \`session_id: "${sessionId}"\` as you connect, inspect sources, and score each layer L1..L7.`,
     `3. Call \`ask_founder_question\` with \`session_id: "${sessionId}"\` whenever a critical fact (cash, burn, MRR, real paying customers, buyer objections, active side tracks) is missing.`,
@@ -143,7 +143,7 @@ export function buildAgentGuide(sessionId, siteUrl) {
     `4. **Compute the final Destiny v2.5 brief LOCALLY on the user's machine and publish it**:`,
     `Pipe your final JSON input (\`{ company_name, stage, cash_usd, monthly_burn_usd, mrr_usd, focus_strain_bias, layers: { L1..L7 } }\`) into the zero-dependency local CLI:`,
     `\`\`\`bash`,
-    `npx -y github:OperatingSystem-1/destiny-onion-mcp --compute --session ${sessionId} --sync-url ${origin} <<'EOF'`,
+    `npx -y github:OperatingSystem-1/blindspot --compute --session ${sessionId} --sync-url ${origin} <<'EOF'`,
     `{"company_name":"...","stage":"Pre-Seed","cash_usd":95000,"monthly_burn_usd":18000,"mrr_usd":1500,"focus_strain_bias":0.3,"layers":{"L1":{"k_obs":3,"n_obs":6,"evidence":["..."]},"L2":{"k_obs":2,"n_obs":6,"evidence":["..."]},"L3":{"k_obs":1,"n_obs":6,"evidence":["..."]},"L4":{"k_obs":4,"n_obs":6,"evidence":["..."]},"L5":{"k_obs":1,"n_obs":6,"evidence":["..."]},"L6":{"k_obs":2,"n_obs":5,"evidence":["..."]},"L7":{"k_obs":2,"n_obs":6,"evidence":["..."]}}}`,
     `EOF`,
     `\`\`\``,

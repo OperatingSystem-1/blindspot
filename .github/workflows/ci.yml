@@ -17,4 +17,4 @@ jobs:
       - name: Run unit, MCP stdio, and Worker tests
         run: npm test
       - name: Run CLI demo smoke check
-        run: node bin/destiny-onion-mcp.mjs --demo preseed-ai-saas > /dev/null
+        run: node bin/blindspot-mcp.mjs --demo preseed-ai-saas > /dev/null

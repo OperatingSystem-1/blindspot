@@ -1034,7 +1034,7 @@ export function renderMarkdownBrief(brief, reportUrl = null) {
     : "";
 
   return [
-    `# Onion Theory of Risk Brief: ${brief.company_name}`,
+    `# Blindspot Risk Onion Brief: ${brief.company_name}`,
     scoreLine,
     reportBlock,
     `> ${brief.executive_verdict}`,

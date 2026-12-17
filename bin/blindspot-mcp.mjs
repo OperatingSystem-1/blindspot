@@ -1,22 +1,22 @@
 #!/usr/bin/env node
 /**
- * Destiny Onion Risk MCP Server (Local Stdio Transport + Local CLI Compute).
+ * Blindspot MCP Server (Local Stdio Transport + Local CLI Compute).
  *
  * Runs the deterministic Destiny v2.5 World Model 100% locally on the founder's
  * machine (zero cloud compute, zero npm dependencies).
  *
  * Modes:
- *   destiny-onion-mcp
+ *   blindspot-mcp
  *     100% local offline stdio MCP server. If a tool receives a session_id (or
  *     --session <id> is set), lightweight JSON progress/Q&A/final brief syncs to
  *     the founder's live browser page while Destiny v2.5 still executes locally.
  *
- *   destiny-onion-mcp --compute [--session <id>] [--sync-url <url>]
+ *   blindspot-mcp --compute [--session <id>] [--sync-url <url>]
  *     Reads a JSON evidence payload from stdin, runs Destiny v2.5 locally on this
  *     machine, pushes the final brief to the live browser session if --session is
  *     set, and writes the computed brief JSON to stdout.
  *
- *   destiny-onion-mcp --demo [preset]
+ *   blindspot-mcp --demo [preset]
  *     Runs Destiny v2.5 locally on a built-in example preset and prints Markdown.
  */
 
@@ -30,22 +30,22 @@ function readFlag(name) {
   return args[idx + 1];
 }
 
-const DEFAULT_SESSION_ID = readFlag("--session") || process.env.DESTINY_ONION_SESSION || null;
-const SYNC_URL = (readFlag("--sync-url") || readFlag("--sync") || process.env.DESTINY_ONION_SYNC_URL || "https://onion.mitosislabs.ai").replace(/\/$/, "");
+const DEFAULT_SESSION_ID = readFlag("--session") || process.env.BLINDSPOT_SESSION || process.env.DESTINY_ONION_SESSION || null;
+const SYNC_URL = (readFlag("--sync-url") || readFlag("--sync") || process.env.BLINDSPOT_SYNC_URL || process.env.DESTINY_ONION_SYNC_URL || "https://blindspot.mitosislabs.ai").replace(/\/$/, "");
 
 if (args.includes("--help") || args.includes("-h")) {
   console.error([
-    "destiny-onion-mcp v1.0.0",
-    "Destiny World Model v2.5 MCP Server (Local Compute + Optional Live Page Sync)",
+    "blindspot-mcp v1.0.0",
+    "Blindspot MCP Server (Local Compute + Optional Live Page Sync, powered by Destiny v2.5)",
     "",
     "Usage:",
-    "  destiny-onion-mcp                                          Start local stdio MCP server",
-    "  destiny-onion-mcp --session <id> [--sync-url <url>]        Start local stdio MCP synced to a live page session",
-    "  destiny-onion-mcp --compute [--session <id>] < input.json  Run Destiny v2.5 locally and optionally push brief to page",
-    "  destiny-onion-mcp --demo [preset]                          Run local demo preset and print Markdown",
+    "  blindspot-mcp                                          Start local stdio MCP server",
+    "  blindspot-mcp --session <id> [--sync-url <url>]        Start local stdio MCP synced to a live page session",
+    "  blindspot-mcp --compute [--session <id>] < input.json  Run Destiny v2.5 locally and optionally push brief to page",
+    "  blindspot-mcp --demo [preset]                          Run local demo preset and print Markdown",
     "",
     "Live Site:",
-    "  https://onion.mitosislabs.ai"
+    "  https://blindspot.mitosislabs.ai"
   ].join("\n"));
   process.exit(0);
 }
@@ -191,7 +191,7 @@ let queue = Promise.resolve();
 process.stdin.on("data", (chunk) => {
   buffer = Buffer.concat([buffer, chunk]);
   queue = queue.then(() => processBuffer()).catch((e) => {
-    process.stderr.write(`destiny-onion-mcp error: ${e?.stack || e}\n`);
+    process.stderr.write(`blindspot-mcp error: ${e?.stack || e}\n`);
   });
 });
 

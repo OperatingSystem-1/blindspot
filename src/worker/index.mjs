@@ -65,7 +65,7 @@ async function persistReport(env, brief, meta = {}) {
       JSON.stringify(brief)
     )
     .run();
-  const siteUrl = (env.SITE_URL || "https://onion.mitosislabs.ai").replace(/\/$/, "");
+  const siteUrl = (env.SITE_URL || "https://blindspot.mitosislabs.ai").replace(/\/$/, "");
   return `${siteUrl}/r/${id}`;
 }
 
@@ -84,9 +84,9 @@ async function recordEvent(env, eventType, toolName = null, source = "http") {
 
 function buildLlmsTxt(siteUrl, githubUrl) {
   return [
-    "# Destiny Onion Risk MCP (Mitosis Labs / Private SuperIntelligence)",
+    "# Blindspot MCP (Mitosis Labs / Private SuperIntelligence)",
     "",
-    "> Apply Marc Andreessen and Andy Rachleff's Onion Theory of Risk to any startup directly from Claude, Cursor, Windsurf, Codex, or Antigravity using the deterministic Destiny v2.5 Hybrid World Model.",
+    "> Find the startup risk layer killing your company before you burn another quarter. Apply Marc Andreessen and Andy Rachleff's Onion Theory of Risk directly from Claude, Cursor, Windsurf, Codex, or Antigravity using the deterministic Destiny v2.5 Hybrid World Model.",
     "",
     `## Remote MCP Endpoint (Zero Install)`,
     `- Streamable HTTP JSON-RPC 2.0: ${siteUrl}/mcp`,
@@ -115,7 +115,7 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
     const siteUrl = (env.SITE_URL || url.origin).replace(/\/$/, "");
-    const githubUrl = env.GITHUB_URL || "https://github.com/OperatingSystem-1/destiny-onion-mcp";
+    const githubUrl = env.GITHUB_URL || "https://github.com/OperatingSystem-1/blindspot";
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -135,7 +135,7 @@ export default {
       return jsonResponse({
         name: SERVER_INFO.name,
         version: SERVER_INFO.version,
-        description: "Destiny World Model v2.5 Onion Theory of Risk MCP server for startups.",
+        description: "Blindspot MCP server: Onion Theory of Risk for startups powered by the Destiny v2.5 World Model.",
         transport: {
           type: "streamable-http",
           url: `${siteUrl}/mcp`

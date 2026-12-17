@@ -236,8 +236,8 @@ export const DEMO_PRESETS = {
       },
       {
         path_id: "P3",
-        title: "Destiny Onion MCP Viral Entry + Cortex Bridge",
-        summary: "Ship a zero-friction public Onion Risk MCP server for Claude/Cursor founders to drive 1,000 installs, GitHub stars, and opt-in Cortex upgrades before Jan 15.",
+        title: "Blindspot MCP Viral Entry + Cortex Bridge",
+        summary: "Ship a zero-friction public Blindspot Onion Risk MCP server for Claude/Cursor founders to drive 1,000 installs, GitHub stars, and opt-in Cortex upgrades before Jan 15.",
         capital_required_usd: 9000,
         founder_hours_per_week: 10,
         hard_constraints_pass: true,

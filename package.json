@@ -1,10 +1,10 @@
 {
-  "name": "destiny-onion-mcp",
+  "name": "blindspot-mcp",
   "version": "1.0.0",
-  "description": "Destiny World Model v2.5 MCP Server: Apply Marc Andreessen's Onion Theory of Risk to your startup from Claude, Cursor, Windsurf, or Antigravity.",
+  "description": "Blindspot MCP Server: Apply Marc Andreessen's Onion Theory of Risk to your startup from Claude, Cursor, Windsurf, or Antigravity using the Destiny v2.5 World Model.",
   "type": "module",
   "bin": {
-    "destiny-onion-mcp": "./bin/destiny-onion-mcp.mjs"
+    "blindspot-mcp": "./bin/blindspot-mcp.mjs"
   },
   "main": "./src/engine/destiny-v25.mjs",
   "exports": {
@@ -13,12 +13,13 @@
     "./taxonomy": "./src/engine/taxonomy.mjs"
   },
   "scripts": {
-    "start": "node bin/destiny-onion-mcp.mjs",
+    "start": "node bin/blindspot-mcp.mjs",
     "test": "node --test tests/*.test.mjs",
     "dev:worker": "env -u CLOUDFLARE_API_TOKEN -u CF_API_TOKEN wrangler dev",
     "deploy:worker": "env -u CLOUDFLARE_API_TOKEN -u CF_API_TOKEN wrangler deploy"
   },
   "keywords": [
+    "blindspot",
     "mcp",
     "model-context-protocol",
     "startup",
@@ -36,9 +37,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/OperatingSystem-1/destiny-onion-mcp.git"
+    "url": "https://github.com/OperatingSystem-1/blindspot.git"
   },
-  "homepage": "https://onion.mitosislabs.ai",
+  "homepage": "https://blindspot.mitosislabs.ai",
   "engines": {
     "node": ">=18.0.0"
   }

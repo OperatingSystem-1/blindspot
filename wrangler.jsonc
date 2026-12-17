@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
-  "name": "destiny-onion-mcp",
+  "name": "blindspot",
   "account_id": "c577c2ba1ea2cede6782d3b68c262e52",
   "main": "src/worker/index.mjs",
   "compatibility_date": "2026-12-15",
@@ -23,12 +23,12 @@
   ],
   "routes": [
     {
-      "pattern": "onion.mitosislabs.ai",
+      "pattern": "blindspot.mitosislabs.ai",
       "custom_domain": true
     }
   ],
   "vars": {
-    "SITE_URL": "https://onion.mitosislabs.ai",
-    "GITHUB_URL": "https://github.com/OperatingSystem-1/destiny-onion-mcp"
+    "SITE_URL": "https://blindspot.mitosislabs.ai",
+    "GITHUB_URL": "https://github.com/OperatingSystem-1/blindspot"
   }
 }

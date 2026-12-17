@@ -1,4 +1,4 @@
--- Destiny Onion MCP D1 schema (shareable reports, opt-in signups, aggregate usage counters)
+-- Blindspot MCP D1 schema (shareable reports, opt-in signups, aggregate usage counters)
 
 CREATE TABLE IF NOT EXISTS onion_reports (
   id TEXT PRIMARY KEY,

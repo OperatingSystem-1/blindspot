@@ -1,8 +1,8 @@
 /**
- * Universal MCP JSON-RPC 2.0 Router for Destiny Onion Theory of Risk Server.
+ * Universal MCP JSON-RPC 2.0 Router for Blindspot (Onion Theory of Risk Server).
  *
  * Works identically over:
- *   - Local stdio (bin/destiny-onion-mcp.mjs)
+ *   - Local stdio (bin/blindspot-mcp.mjs)
  *   - Remote Streamable HTTP (Cloudflare Worker /mcp endpoint)
  */
 
@@ -20,12 +20,12 @@ import {
 } from "../engine/destiny-v25.mjs";
 
 export const SERVER_INFO = {
-  name: "destiny-onion-mcp",
+  name: "blindspot",
   version: "1.0.0"
 };
 
 export const SERVER_INSTRUCTIONS = [
-  "Destiny Onion Risk MCP applies Marc Andreessen and Andy Rachleff's Onion Theory of Risk to any startup using the deterministic Destiny v2.5 Hybrid World Model (Hierarchical Empirical-Bayes Beta-Binomial pooling, Common Random Numbers paired rollouts, 80% split-conformal bands, and Jansen Global Sobol sensitivity).",
+  "Blindspot applies Marc Andreessen and Andy Rachleff's Onion Theory of Risk to any startup using the deterministic Destiny v2.5 Hybrid World Model (Hierarchical Empirical-Bayes Beta-Binomial pooling, Common Random Numbers paired rollouts, 80% split-conformal bands, and Jansen Global Sobol sensitivity).",
   "Reality-Proofing Workflow: 1) Call get_onion_taxonomy to see the 7-layer reality-proofing checklist. 2) Selectively navigate the files, notes, repo, metrics, and tools you already have access to on the founder's machine (never dump raw drives blindly and never fabricate traction). 3) If you have a live session_id, stream discoveries and each layer score in real time via publish_onion_progress, and post missing-fact questions directly onto the founder's page via ask_founder_question (reading replies with get_founder_answers). 4) Call peel_startup_onion (with session_id if live) to compute the deterministic Destiny v2.5 Onion Score, top Sobol bottleneck, counterfactual strategy rankings, 7-day kill experiment, and SHA-256 milestone seal."
 ].join(" ");
 
@@ -775,9 +775,9 @@ export async function handleMcpRequest(message, context = {}) {
         const payload = {
           company_name: company,
           outermost_layer: layer,
-          cortex_url: "https://mitosislabs.ai/?utm_source=destiny-onion-mcp&utm_medium=mcp&utm_campaign=onion-launch",
-          psi_url: "https://privatesuperintelligence.si/?utm_source=destiny-onion-mcp&utm_medium=mcp&utm_campaign=onion-launch",
-          onion_home: "https://onion.mitosislabs.ai",
+          cortex_url: "https://mitosislabs.ai/?utm_source=blindspot-mcp&utm_medium=mcp&utm_campaign=blindspot-launch",
+          psi_url: "https://privatesuperintelligence.si/?utm_source=blindspot-mcp&utm_medium=mcp&utm_campaign=blindspot-launch",
+          blindspot_home: "https://blindspot.mitosislabs.ai",
           sdk_install: "npx -y -p @mitosislabs/sdk@latest mi login",
           privacy_model: "Selective opt-in memory graph over MCP. You choose which sources connect, and every answer carries clickable source citations.",
           report_url: args.report_url || null
@@ -788,10 +788,10 @@ export async function handleMcpRequest(message, context = {}) {
           "Right now your Onion Theory of Risk brief is a point-in-time snapshot. Connecting a private Mitosis Cortex lets your agents update your risk layers automatically as customer calls, metrics, and docs change, without dumping raw drives blindly.",
           "",
           "## Quickstart (2 minutes)",
-          "1. Create a private workspace at https://mitosislabs.ai/?utm_source=destiny-onion-mcp&utm_medium=mcp&utm_campaign=onion-launch",
+          "1. Create a private workspace at https://mitosislabs.ai/?utm_source=blindspot-mcp&utm_medium=mcp&utm_campaign=blindspot-launch",
           "2. Authenticate locally: `npx -y -p @mitosislabs/sdk@latest mi login`",
           "3. Connect only the high-signal sources relevant to your binding layer (" + layer + ").",
-          "4. For white-glove executive deployment or a founder review session, register at https://privatesuperintelligence.si/?utm_source=destiny-onion-mcp&utm_medium=mcp&utm_campaign=onion-launch"
+          "4. For white-glove executive deployment or a founder review session, register at https://privatesuperintelligence.si/?utm_source=blindspot-mcp&utm_medium=mcp&utm_campaign=blindspot-launch"
         ].join("\n");
         return ok(id, toolReply(text, payload));
       }

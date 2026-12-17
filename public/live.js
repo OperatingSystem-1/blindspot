@@ -119,9 +119,9 @@
   function buildPromptFallback(sessionId) {
     const origin = window.location.origin;
     return [
-      `Help me get my Onion Score and reality-proof my startup idea (live session ${sessionId}).`,
+      `Help me run Blindspot to get my Onion Score and reality-proof my startup idea (live session ${sessionId}).`,
       ``,
-      `1. Read the session runbook at ${origin}/api/sessions/${sessionId}/guide (or use the destiny-onion MCP with session_id "${sessionId}").`,
+      `1. Read the session runbook at ${origin}/api/sessions/${sessionId}/guide (or use the blindspot MCP with session_id "${sessionId}").`,
       `2. Inspect the files, notes, repo, metrics, and tools you already have access to on my machine across all 7 Onion Theory of Risk layers (L1 Founder Focus through L7 Runway). Count only real verifiable proof, never fabricate traction.`,
       `3. Stream your findings, each layer score, and any blank-filling questions to session ${sessionId} as you go so I can watch my onion score populate and answer your questions directly on the page.`,
       `4. Run the Destiny v2.5 model locally on my machine and push the final Onion Score brief to session ${sessionId}.`
@@ -440,7 +440,7 @@
 
   function updateMcpSnippet(sessionId) {
     const origin = window.location.origin;
-    mcpSnippetEl.textContent = `claude mcp add destiny-onion -- npx -y github:OperatingSystem-1/destiny-onion-mcp --session ${sessionId} --sync-url ${origin}`;
+    mcpSnippetEl.textContent = `claude mcp add blindspot -- npx -y github:OperatingSystem-1/blindspot --session ${sessionId} --sync-url ${origin}`;
   }
 
   function setUrlSession(sessionId) {

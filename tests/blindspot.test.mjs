@@ -10,7 +10,7 @@ import { handleMcpRequest } from "../src/mcp/protocol.mjs";
 import worker from "../src/worker/index.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BIN_PATH = path.resolve(__dirname, "../bin/destiny-onion-mcp.mjs");
+const BIN_PATH = path.resolve(__dirname, "../bin/blindspot-mcp.mjs");
 
 test("Destiny v2.5 engine produces honest epistemic intervals, global Sobol L1 sensitivity, and CRN discrimination", async () => {
   const brief = await runDestinyOnion(DEMO_PRESETS["mitosis-dogfood-t0"]);
@@ -64,7 +64,7 @@ test("Proper scoring rules compute exact Brier score, Log Loss, and 80% coverage
 
 test("MCP protocol router handles initialize, tools/list, tools/call, prompts, and resources", async () => {
   const init = await handleMcpRequest({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } });
-  assert.equal(init.result.serverInfo.name, "destiny-onion-mcp");
+  assert.equal(init.result.serverInfo.name, "blindspot");
 
   const listed = await handleMcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" });
   assert.equal(listed.result.tools.length, 9);
@@ -75,10 +75,10 @@ test("MCP protocol router handles initialize, tools/list, tools/call, prompts, a
 
   const peeled = await handleMcpRequest(
     { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "peel_startup_onion", arguments: { preset: "preseed-ai-saas" } } },
-    { saveReport: async () => "https://onion.mitosislabs.ai/r/test123" }
+    { saveReport: async () => "https://blindspot.mitosislabs.ai/r/test123" }
   );
   assert.equal(peeled.result.isError, false);
-  assert.equal(peeled.result.structuredContent.shareable_report_url, "https://onion.mitosislabs.ai/r/test123");
+  assert.equal(peeled.result.structuredContent.shareable_report_url, "https://blindspot.mitosislabs.ai/r/test123");
 
   const prompt = await handleMcpRequest({ jsonrpc: "2.0", id: 5, method: "prompts/get", params: { name: "audit-my-startup", arguments: { company_name: "Acme" } } });
   assert.equal(prompt.result.messages.length, 1);
@@ -102,23 +102,23 @@ test("Local stdio binary executes full MCP JSON-RPC session cleanly", async () =
   const lines = out.trim().split("\n").map((l) => JSON.parse(l));
   assert.equal(lines.length, 2);
   assert.equal(lines[0].id, 10);
-  assert.equal(lines[0].result.serverInfo.name, "destiny-onion-mcp");
+  assert.equal(lines[0].result.serverInfo.name, "blindspot");
   assert.equal(lines[1].id, 11);
   assert.equal(lines[1].result.structuredContent.layer_id, "L3");
 });
 
 test("Cloudflare Worker serves /healthz, /.well-known/mcp.json, /llms.txt, POST /mcp, and POST /api/peel", async () => {
-  const env = { SITE_URL: "https://onion.mitosislabs.ai" };
+  const env = { SITE_URL: "https://blindspot.mitosislabs.ai" };
 
-  const health = await worker.fetch(new Request("https://onion.mitosislabs.ai/healthz"), env);
+  const health = await worker.fetch(new Request("https://blindspot.mitosislabs.ai/healthz"), env);
   assert.equal(health.status, 200);
 
-  const wellKnown = await worker.fetch(new Request("https://onion.mitosislabs.ai/.well-known/mcp.json"), env);
+  const wellKnown = await worker.fetch(new Request("https://blindspot.mitosislabs.ai/.well-known/mcp.json"), env);
   const wkJson = await wellKnown.json();
-  assert.equal(wkJson.transport.url, "https://onion.mitosislabs.ai/mcp");
+  assert.equal(wkJson.transport.url, "https://blindspot.mitosislabs.ai/mcp");
 
   const mcpRes = await worker.fetch(
-    new Request("https://onion.mitosislabs.ai/mcp", {
+    new Request("https://blindspot.mitosislabs.ai/mcp", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 99, method: "tools/list" })
@@ -129,7 +129,7 @@ test("Cloudflare Worker serves /healthz, /.well-known/mcp.json, /llms.txt, POST 
   assert.equal(mcpJson.result.tools.length, 9);
 
   const peelRes = await worker.fetch(
-    new Request("https://onion.mitosislabs.ai/api/peel", {
+    new Request("https://blindspot.mitosislabs.ai/api/peel", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ preset: "seed-devtools-plateau", save_shareable_report: false })
@@ -142,11 +142,11 @@ test("Cloudflare Worker serves /healthz, /.well-known/mcp.json, /llms.txt, POST 
 });
 
 test("Live session lifecycle: create -> guide -> layer stream -> blank-filling Q&A -> local compute brief_complete", async () => {
-  const env = { SITE_URL: "https://onion.mitosislabs.ai" };
+  const env = { SITE_URL: "https://blindspot.mitosislabs.ai" };
 
   // 1. Create live session
   const createRes = await worker.fetch(
-    new Request("https://onion.mitosislabs.ai/api/sessions", { method: "POST" }),
+    new Request("https://blindspot.mitosislabs.ai/api/sessions", { method: "POST" }),
     env
   );
   assert.equal(createRes.status, 200);
@@ -158,7 +158,7 @@ test("Live session lifecycle: create -> guide -> layer stream -> blank-filling Q
 
   // 2. Agent opens runbook -> session flips to active immediately
   const guideRes = await worker.fetch(
-    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/guide`),
+    new Request(`https://blindspot.mitosislabs.ai/api/sessions/${sid}/guide`),
     env
   );
   assert.equal(guideRes.status, 200);
@@ -166,13 +166,13 @@ test("Live session lifecycle: create -> guide -> layer stream -> blank-filling Q
   assert.ok(guideText.includes("--compute"));
 
   const afterGuide = await (
-    await worker.fetch(new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}`), env)
+    await worker.fetch(new Request(`https://blindspot.mitosislabs.ai/api/sessions/${sid}`), env)
   ).json();
   assert.equal(afterGuide.status, "active");
 
   // 3. Agent streams L3 layer progress
   const layerRes = await worker.fetch(
-    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/event`, {
+    new Request(`https://blindspot.mitosislabs.ai/api/sessions/${sid}/event`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -194,7 +194,7 @@ test("Live session lifecycle: create -> guide -> layer stream -> blank-filling Q
 
   // 4. Agent asks two blank-filling questions -> queued FIFO after layer finding
   const qRes = await worker.fetch(
-    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/event`, {
+    new Request(`https://blindspot.mitosislabs.ai/api/sessions/${sid}/event`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -211,7 +211,7 @@ test("Live session lifecycle: create -> guide -> layer stream -> blank-filling Q
   assert.equal(afterQ.state.questions.length, 1);
 
   await worker.fetch(
-    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/event`, {
+    new Request(`https://blindspot.mitosislabs.ai/api/sessions/${sid}/event`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -226,7 +226,7 @@ test("Live session lifecycle: create -> guide -> layer stream -> blank-filling Q
 
   // 5. Founder answers first question and skips second question one by one
   const ansRes = await worker.fetch(
-    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/answers`, {
+    new Request(`https://blindspot.mitosislabs.ai/api/sessions/${sid}/answers`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question_id: "q_runway", answer: "$120k cash, $15k/mo burn" })
@@ -237,7 +237,7 @@ test("Live session lifecycle: create -> guide -> layer stream -> blank-filling Q
   assert.equal(afterAns.state.status, "needs_input");
 
   const skipRes = await worker.fetch(
-    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/answers`, {
+    new Request(`https://blindspot.mitosislabs.ai/api/sessions/${sid}/answers`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question_id: "q_objection", skipped: true })
@@ -249,7 +249,7 @@ test("Live session lifecycle: create -> guide -> layer stream -> blank-filling Q
 
   // 6. Agent reads founder answers (answered + skipped both resolved)
   const readAns = await (
-    await worker.fetch(new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/answers`), env)
+    await worker.fetch(new Request(`https://blindspot.mitosislabs.ai/api/sessions/${sid}/answers`), env)
   ).json();
   assert.equal(readAns.unanswered_count, 0);
   assert.equal(readAns.questions[0].answer, "$120k cash, $15k/mo burn");
@@ -268,7 +268,7 @@ test("Live session lifecycle: create -> guide -> layer stream -> blank-filling Q
   assert.ok(localBrief.onion_score.score_p50 > 0);
 
   const doneRes = await worker.fetch(
-    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/event`, {
+    new Request(`https://blindspot.mitosislabs.ai/api/sessions/${sid}/event`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ type: "brief_complete", brief: localBrief, compute_mode: "local" })

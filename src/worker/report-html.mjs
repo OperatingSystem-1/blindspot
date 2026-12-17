@@ -45,7 +45,7 @@ export function renderConcentricOnionSvg(riskLayers) {
   </svg>`;
 }
 
-export function renderReportHtml(brief, reportId, siteUrl = "https://onion.mitosislabs.ai") {
+export function renderReportHtml(brief, reportId, siteUrl = "https://blindspot.mitosislabs.ai") {
   const top1 = brief.risk_layers[0];
   const reportUrl = `${siteUrl}/r/${encodeURIComponent(reportId)}`;
   const svg = renderConcentricOnionSvg(brief.risk_layers);
@@ -108,7 +108,7 @@ export function renderReportHtml(brief, reportId, siteUrl = "https://onion.mitos
     .join("");
 
   const shareText = encodeURIComponent(
-    `Ran our startup through the Destiny Onion Risk MCP (${brief.company_name}). Outermost mortality layer: ${top1.layer_id} ${top1.short_name} (${top1.mortality_prob_p50}%). Sealed with SHA-256 for 30-day grading: ${reportUrl}`
+    `Ran our startup through Blindspot (${brief.company_name}). Outermost mortality layer: ${top1.layer_id} ${top1.short_name} (${top1.mortality_prob_p50}%). Sealed with SHA-256 for 30-day grading: ${reportUrl}`
   );
 
   return `<!doctype html>
@@ -116,10 +116,10 @@ export function renderReportHtml(brief, reportId, siteUrl = "https://onion.mitos
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Risk Onion Report: ${esc(brief.company_name)} | Destiny Onion MCP</title>
+  <title>Blindspot Report: ${esc(brief.company_name)} | Blindspot by Mitosis Labs</title>
   <meta name="description" content="${esc(brief.executive_verdict.slice(0, 180))}" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Risk Onion: ${esc(brief.company_name)} | Outermost Risk: ${esc(top1.layer_id)} (${esc(top1.mortality_prob_p50)}%)" />
+  <meta property="og:title" content="Blindspot: ${esc(brief.company_name)} | Outermost Risk: ${esc(top1.layer_id)} (${esc(top1.mortality_prob_p50)}%)" />
   <meta property="og:description" content="${esc(brief.executive_verdict.slice(0, 200))}" />
   <meta property="og:url" content="${esc(reportUrl)}" />
   <meta name="twitter:card" content="summary" />
@@ -172,7 +172,7 @@ export function renderReportHtml(brief, reportId, siteUrl = "https://onion.mitos
 <body>
   <div class="wrap">
     <div class="topbar">
-      <a class="brand" href="/">Destiny Onion MCP by Mitosis Labs</a>
+      <a class="brand" href="/">Blindspot by Mitosis Labs</a>
       <div class="actions">
         <a class="btn" href="https://x.com/intent/tweet?text=${shareText}" target="_blank" rel="noopener">Share on X</a>
         <a class="btn btn-primary" href="/#install">Run on your startup</a>
@@ -181,7 +181,7 @@ export function renderReportHtml(brief, reportId, siteUrl = "https://onion.mitos
 
     <div class="hero">
       <div>
-        <p class="kicker">Destiny World Model v2.5 Report | ${esc(brief.stage)}</p>
+        <p class="kicker">Blindspot | Destiny World Model v2.5 Report | ${esc(brief.stage)}</p>
         <h1>${esc(brief.company_name)}</h1>
         ${brief.onion_score ? `<p class="mono" style="margin:0 0 14px;font-size:1.05rem;color:var(--amber)">Onion Score: <strong>${esc(brief.onion_score.score_p50)} / 100</strong> <span class="muted">(${esc(brief.onion_score.score_p10)} to ${esc(brief.onion_score.score_p90)} P10-P90, ${esc(brief.onion_score.grade_label)})</span></p>` : ""}
         <p class="verdict">${esc(brief.executive_verdict)}</p>
@@ -237,11 +237,11 @@ export function renderReportHtml(brief, reportId, siteUrl = "https://onion.mitos
     </section>
 
     <section style="border-bottom:none">
-      <h2>Keep this risk onion alive automatically</h2>
-      <p class="muted">Connect your selective company context to a private Mitosis Cortex memory graph over MCP, or install the free Destiny Onion MCP server in Claude Code or Cursor in 10 seconds.</p>
+      <h2>Keep your Blindspot monitor alive automatically</h2>
+      <p class="muted">Connect your selective company context to a private Mitosis Cortex memory graph over MCP, or install the free Blindspot MCP server in Claude Code or Cursor in 10 seconds.</p>
       <div class="actions" style="margin-top:16px">
-        <a class="btn btn-primary" href="/#install">Install Destiny Onion MCP</a>
-        <a class="btn" href="https://mitosislabs.ai/?utm_source=onion-report&utm_medium=web&utm_campaign=onion-launch" target="_blank" rel="noopener">Connect Mitosis Cortex</a>
+        <a class="btn btn-primary" href="/#install">Install Blindspot MCP</a>
+        <a class="btn" href="https://mitosislabs.ai/?utm_source=blindspot-report&utm_medium=web&utm_campaign=blindspot-launch" target="_blank" rel="noopener">Connect Mitosis Cortex</a>
       </div>
     </section>
   </div>
