@@ -1,28 +1,74 @@
 #!/usr/bin/env node
 /**
- * Destiny Onion Risk MCP Server (Local Stdio Transport).
+ * Destiny Onion Risk MCP Server (Local Stdio Transport + Local CLI Compute).
  *
- * Supports both newline-delimited JSON-RPC (MCP 2024-11-05 / 2025-03-26 standard)
- * and Content-Length framed JSON-RPC messages. Runs 100% locally with zero network
- * calls unless --remote-url is explicitly configured.
+ * Runs the deterministic Destiny v2.5 World Model 100% locally on the founder's
+ * machine (zero cloud compute, zero npm dependencies).
+ *
+ * Modes:
+ *   destiny-onion-mcp
+ *     100% local offline stdio MCP server. If a tool receives a session_id (or
+ *     --session <id> is set), lightweight JSON progress/Q&A/final brief syncs to
+ *     the founder's live browser page while Destiny v2.5 still executes locally.
+ *
+ *   destiny-onion-mcp --compute [--session <id>] [--sync-url <url>]
+ *     Reads a JSON evidence payload from stdin, runs Destiny v2.5 locally on this
+ *     machine, pushes the final brief to the live browser session if --session is
+ *     set, and writes the computed brief JSON to stdout.
+ *
+ *   destiny-onion-mcp --demo [preset]
+ *     Runs Destiny v2.5 locally on a built-in example preset and prints Markdown.
  */
 
 import { handleMcpRequest } from "../src/mcp/protocol.mjs";
 
 const args = process.argv.slice(2);
+
+function readFlag(name) {
+  const idx = args.indexOf(name);
+  if (idx === -1 || idx + 1 >= args.length) return null;
+  return args[idx + 1];
+}
+
+const DEFAULT_SESSION_ID = readFlag("--session") || process.env.DESTINY_ONION_SESSION || null;
+const SYNC_URL = (readFlag("--sync-url") || readFlag("--sync") || process.env.DESTINY_ONION_SYNC_URL || "https://onion.mitosislabs.ai").replace(/\/$/, "");
+
 if (args.includes("--help") || args.includes("-h")) {
   console.error([
     "destiny-onion-mcp v1.0.0",
-    "Destiny World Model v2.5 MCP Server (Onion Theory of Risk)",
+    "Destiny World Model v2.5 MCP Server (Local Compute + Optional Live Page Sync)",
     "",
     "Usage:",
-    "  destiny-onion-mcp                 Start local stdio MCP server (100% local, zero telemetry)",
-    "  destiny-onion-mcp --demo          Run Destiny v2.5 on the built-in startup preset and print Markdown",
+    "  destiny-onion-mcp                                          Start local stdio MCP server",
+    "  destiny-onion-mcp --session <id> [--sync-url <url>]        Start local stdio MCP synced to a live page session",
+    "  destiny-onion-mcp --compute [--session <id>] < input.json  Run Destiny v2.5 locally and optionally push brief to page",
+    "  destiny-onion-mcp --demo [preset]                          Run local demo preset and print Markdown",
     "",
-    "Remote Hosted MCP Endpoint (zero install):",
-    "  https://onion.mitosislabs.ai/mcp"
+    "Live Site:",
+    "  https://onion.mitosislabs.ai"
   ].join("\n"));
   process.exit(0);
+}
+
+async function pushSessionEventRemote(sessionId, event) {
+  if (!sessionId) return null;
+  const res = await fetch(`${SYNC_URL}/api/sessions/${encodeURIComponent(sessionId)}/event`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(event)
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+async function fetchSessionAnswersRemote(sessionId) {
+  if (!sessionId) return null;
+  const res = await fetch(`${SYNC_URL}/api/sessions/${encodeURIComponent(sessionId)}/answers`, {
+    method: "GET",
+    headers: { Accept: "application/json" }
+  });
+  if (!res.ok) return null;
+  return res.json();
 }
 
 if (args.includes("--demo")) {
@@ -32,6 +78,42 @@ if (args.includes("--demo")) {
   const preset = DEMO_PRESETS[presetName] || DEMO_PRESETS["preseed-ai-saas"];
   const brief = await runDestinyOnion(preset);
   console.log(brief.markdown_brief);
+  process.exit(0);
+}
+
+if (args.includes("--compute")) {
+  const { runDestinyOnion } = await import("../src/engine/destiny-v25.mjs");
+  const chunks = [];
+  for await (const chunk of process.stdin) {
+    chunks.push(chunk);
+  }
+  const raw = Buffer.concat(chunks).toString("utf8").trim();
+  let input = {};
+  try {
+    input = raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    process.stderr.write(`Invalid JSON on stdin: ${e.message}\n`);
+    process.exit(1);
+  }
+  const brief = await runDestinyOnion(input);
+  const targetSession = DEFAULT_SESSION_ID || input.session_id || null;
+  if (targetSession) {
+    try {
+      const syncRes = await pushSessionEventRemote(targetSession, {
+        type: "brief_complete",
+        brief,
+        compute_mode: "local"
+      });
+      if (syncRes?.report_url) {
+        brief.shareable_report_url = syncRes.report_url;
+      }
+    } catch (e) {
+      process.stderr.write(`Warning: could not sync brief to ${SYNC_URL}: ${e.message}\n`);
+    }
+  }
+  await new Promise((resolve) => {
+    process.stdout.write(JSON.stringify(brief, null, 2) + "\n", resolve);
+  });
   process.exit(0);
 }
 
@@ -48,6 +130,13 @@ function writeMessage(msg) {
   }
 }
 
+const mcpContext = {
+  source: "stdio-local",
+  defaultSessionId: DEFAULT_SESSION_ID,
+  pushSessionEvent: pushSessionEventRemote,
+  fetchSessionAnswers: fetchSessionAnswersRemote
+};
+
 async function dispatchRawJson(raw) {
   const trimmed = raw.trim();
   if (!trimmed) return;
@@ -63,7 +152,7 @@ async function dispatchRawJson(raw) {
     return;
   }
 
-  const response = await handleMcpRequest(parsed, { source: "stdio-local" });
+  const response = await handleMcpRequest(parsed, mcpContext);
   if (response !== null) {
     writeMessage(response);
   }

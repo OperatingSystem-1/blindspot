@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#151413" />
-  <title>Destiny Onion Risk MCP | Peel your startup's existential risk layers from Claude or Cursor</title>
-  <meta name="description" content="Connect the Destiny v2.5 World Model MCP server to Claude, Cursor, Windsurf, or Antigravity. Apply Marc Andreessen's Onion Theory of Risk to your startup in 60 seconds with Bayesian pooling, Global Sobol sensitivity, CRN strategy rollouts, and SHA-256 milestone seals." />
+  <title>Onion Score | Manage your startup risk like a seasoned entrepreneur</title>
+  <meta name="description" content="In the face of the AI onslaught, starting a company is one of the few remaining paths. Reality-proof your idea and get your live Onion Score with the deterministic Destiny model running locally on your machine." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Destiny Onion Risk MCP | Peel your startup's existential risk layers" />
-  <meta property="og:description" content="Plug one MCP server into Claude or Cursor to compute your startup's 7-layer risk onion, Sobol bottlenecks, counterfactual paths, and 7-day kill experiment." />
+  <meta property="og:title" content="Onion Score | Manage your startup's onion of risk" />
+  <meta property="og:description" content="Paste one prompt into your agent and watch your Onion Score populate in real time, powered by the deterministic Destiny model running on your own machine." />
   <meta property="og:url" content="https://onion.mitosislabs.ai/" />
   <meta name="twitter:card" content="summary" />
   <link rel="stylesheet" href="/styles.css" />
@@ -23,282 +23,251 @@
     <div class="container header-inner">
       <a class="brand" href="/">
         <img src="/favicon.svg" alt="" width="24" height="24" />
-        <span>Destiny Onion MCP</span>
+        <span>Onion Score</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#install">Install MCP</a>
-        <a href="#simulator">Live Simulator</a>
-        <a href="#benchmark">Why We Built It</a>
-        <a href="#tools">MCP Tools</a>
-        <a href="#briefs">Weekly 10 Briefs</a>
+        <a href="#top">Mission</a>
+        <a href="#layers">The 7 Layers</a>
       </nav>
-      <div style="display:flex;gap:10px">
-        <a class="btn btn-sm" href="https://github.com/OperatingSystem-1/destiny-onion-mcp" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-primary btn-sm" href="#simulator">Try Live</a>
-      </div>
+      <button class="btn btn-primary btn-sm js-start-onion" type="button">Get your onion score now</button>
     </div>
   </header>
 
   <main>
-    <!-- Hero -->
-    <section class="hero" id="install">
-      <div class="container hero-grid">
-        <div>
-          <p class="kicker"><span class="kicker-dot"></span> Destiny World Model v2.5 | Remote &amp; Local MCP</p>
-          <h1>Find the risk layer <em>killing your startup</em> before you burn another quarter.</h1>
-          <p class="hero-sub">
-            We tested the top prediction software on our own company using Marc Andreessen's Onion Theory of Risk, and found them all lacking. So we shipped our own deterministic world model as a 10-second MCP server for Claude, Cursor, Windsurf, and Antigravity.
-          </p>
-          <div class="hero-cta-row">
-            <a class="btn btn-primary" href="#simulator">Run Interactive Onion Audit</a>
-            <a class="btn" href="https://github.com/OperatingSystem-1/destiny-onion-mcp" target="_blank" rel="noopener">Star on GitHub</a>
-            <a class="btn" href="/llms.txt">llms.txt</a>
-          </div>
-          <div class="live-pill-strip">
-            <span><strong id="stat-reports">--</strong> onions peeled</span>
-            <span><strong id="stat-calls">--</strong> MCP tool runs</span>
-            <span><strong>0ms</strong> LLM hallucination math</span>
-            <span><strong>SHA-256</strong> 30/60/90-day seals</span>
+    <!-- Top Section: Marc Andreessen Video + Mission Statement + Simple CTA -->
+    <section class="hero" id="top">
+      <div class="container hero-layout">
+        <div class="video-column">
+          <div class="video-card">
+            <div class="video-frame">
+              <iframe
+                src="https://www.youtube.com/embed/jx7tFMApU0A?rel=0&modestbranding=1"
+                title="Marc Andreessen explains the Onion Theory of Risk"
+                loading="eager"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <div class="video-caption">
+              <span>Marc Andreessen on the Onion Theory of Risk</span>
+              <a href="https://www.youtube.com/shorts/jx7tFMApU0A" target="_blank" rel="noopener" class="mono">YouTube ↗</a>
+            </div>
           </div>
         </div>
 
-        <div class="install-card" aria-label="One-click MCP installation">
-          <div class="install-header">
-            <h2 class="install-title">Connect in 10 Seconds</h2>
-            <button id="copy-config-btn" class="btn btn-sm" type="button">Copy snippet</button>
+        <div class="mission-column">
+          <p class="kicker"><span class="kicker-dot"></span> Destiny World Model · Local-First MCP</p>
+          <h1>Peel your risk before it <em>kills your company.</em></h1>
+
+          <div class="mission-copy">
+            <p>
+              In the face of the AI onslaught, most people do not have many options left. One of the few remaining paths is to start a company.
+            </p>
+            <p>
+              Building a business you can grow, and that investors will actually back, requires managing your risk systematically over time. AI can help you do that, but raw AI hallucinates and tells you what you want to hear.
+            </p>
+            <p>
+              That is why we built this product. Powered by the deterministic <strong>Destiny</strong> model running locally on your own machine, it guides your agent through the information you already have, asks sharp questions to fill in the blanks, and helps you manage your onion layer by layer.
+            </p>
           </div>
-          <div class="tab-row" role="tablist">
-            <button class="tab-btn active" data-tab="claude-code" role="tab" type="button">Claude Code</button>
-            <button class="tab-btn" data-tab="cursor" role="tab" type="button">Cursor</button>
-            <button class="tab-btn" data-tab="claude-desktop" role="tab" type="button">Claude Desktop</button>
-            <button class="tab-btn" data-tab="local-stdio" role="tab" type="button">100% Local Stdio</button>
-          </div>
-          <pre id="install-code" class="code-box"></pre>
-          <div class="install-foot">
-            <span>Then prompt your agent: <code class="mono" style="color:var(--paper)">"Run an onion risk audit on my startup"</code></span>
-            <a href="/.well-known/mcp.json" class="mono">/.well-known/mcp.json</a>
+
+          <div class="cta-block">
+            <button id="hero-cta-btn" class="btn btn-primary btn-lg js-start-onion" type="button">
+              Get your onion score now
+            </button>
+            <p class="cta-sub">Start managing your business like a seasoned entrepreneur.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Live Interactive Simulator -->
-    <section class="section" id="simulator">
+    <!-- Live Agent Prompt & Real-Time Populating Onion Score (revealed on CTA click or ?session=) -->
+    <section class="section live-section" id="live-workspace" hidden>
       <div class="container">
-        <div class="section-head">
-          <p class="kicker">Live Destiny v2.5 Engine</p>
-          <h2>Peel your startup's onion right now.</h2>
-          <p>
-            Same deterministic math that runs inside the MCP server: Hierarchical Empirical-Bayes pooling, 2,500 Common Random Numbers paired rollouts, 80% split-conformal bands, and Jansen Global Sobol sensitivity. Load a real preset or dial in your own numbers.
-          </p>
-        </div>
-
-        <div class="preset-bar">
-          <span class="mono muted" style="font-size:0.78rem">LOAD PRESET:</span>
-          <button class="btn btn-sm preset-btn" data-preset="preseed-ai-saas" type="button">Pre-Seed AI SaaS</button>
-          <button class="btn btn-sm preset-btn" data-preset="mitosis-dogfood-t0" type="button">Our Own Audit (Mitosis T0)</button>
-          <button class="btn btn-sm preset-btn" data-preset="seed-devtools-plateau" type="button">Seed DevTools Plateau</button>
-        </div>
-
-        <div class="sim-grid">
-          <!-- Inputs -->
-          <form id="sim-form" class="panel">
-            <h3>Startup Context &amp; Evidence (L1 to L7)</h3>
-            <div class="field-grid">
-              <label class="field field-full">Company / Project Name
-                <input id="in-name" type="text" value="Veloce AI (Pre-Seed AI SaaS Example)" maxlength="120" required />
-              </label>
-              <label class="field">Stage
-                <select id="in-stage">
-                  <option value="Pre-Seed">Pre-Seed</option>
-                  <option value="Seed">Seed</option>
-                  <option value="Series A">Series A</option>
-                  <option value="Bootstrapped">Bootstrapped</option>
-                </select>
-              </label>
-              <label class="field">Focus Strain (-1 focused, +1.5 scattered)
-                <input id="in-strain" type="number" step="0.05" min="-1.5" max="2.0" value="0.45" />
-              </label>
-              <label class="field">Cash on Hand (USD)
-                <input id="in-cash" type="number" min="0" step="1000" value="95000" />
-              </label>
-              <label class="field">Monthly Burn (USD)
-                <input id="in-burn" type="number" min="1" step="500" value="22000" />
-              </label>
-              <label class="field field-full">Current MRR (USD)
-                <input id="in-mrr" type="number" min="0" step="100" value="1800" />
-              </label>
+        <div class="prompt-panel">
+          <div class="prompt-panel-head">
+            <div>
+              <p class="kicker" style="margin-bottom:8px">
+                <span class="status-dot" id="session-status-dot"></span>
+                <span id="session-status-label">Waiting for your agent...</span>
+              </p>
+              <h2 class="prompt-heading">Paste this prompt to your agent and see your onion score populate in real time.</h2>
             </div>
-
-            <div id="layer-sliders"></div>
-
-            <div style="display:flex;gap:10px;margin-top:18px;align-items:center;flex-wrap:wrap">
-              <button id="run-sim-btn" class="btn btn-primary" type="submit">Compute Risk Onion &amp; Seal</button>
-              <span id="sim-latency" class="mono muted" style="font-size:0.78rem"></span>
+            <div class="prompt-actions">
+              <button id="copy-prompt-btn" class="btn btn-primary" type="button">Copy prompt</button>
+              <button id="new-session-btn" class="btn btn-sm" type="button">New session</button>
             </div>
-          </form>
+          </div>
 
-          <!-- Output -->
-          <div class="panel" id="sim-output" aria-live="polite">
-            <div class="output-hero">
-              <div>
-                <p class="kicker" id="out-kicker" style="margin-bottom:8px">COMPUTED BRIEF</p>
-                <p class="verdict-text" id="out-verdict">Running Destiny v2.5 World Model...</p>
-                <div class="report-link-bar" id="out-report-bar" hidden>
-                  <span>Shareable report:</span>
-                  <a id="out-report-link" href="#" target="_blank" rel="noopener"></a>
-                  <button id="copy-report-btn" class="btn btn-sm" type="button" style="margin-left:auto">Copy URL</button>
-                </div>
+          <pre id="agent-prompt-box" class="prompt-box" aria-label="Prompt to paste to your AI agent">Creating your live session...</pre>
+
+          <div class="prompt-foot">
+            <span class="mono muted" id="session-meta-line">Local compute first · Destiny v2.5 runs on your machine</span>
+            <details class="mcp-details">
+              <summary class="mono">Optional: connect MCP directly</summary>
+              <div class="mcp-details-body">
+                <p class="muted" style="margin:0 0 8px;font-size:0.84rem">
+                  Works out of the box when you paste the prompt above into Claude Code, Cursor, Codex, Windsurf, or Antigravity. To add the local stdio MCP server permanently:
+                </p>
+                <pre id="mcp-install-snippet" class="code-mini"></pre>
               </div>
-              <div id="out-svg-wrap"></div>
+            </details>
+          </div>
+        </div>
+
+        <!-- Blank-Filling Questions from the Agent (pops in live as agent works) -->
+        <div id="questions-panel" class="questions-panel" hidden aria-live="polite">
+          <div class="questions-head">
+            <div>
+              <p class="kicker" style="margin-bottom:4px">Fill in the blanks</p>
+              <h3>Your agent is asking to reality-proof missing facts</h3>
+            </div>
+            <span class="mono muted" id="questions-count" style="font-size:0.78rem"></span>
+          </div>
+          <div id="questions-list" class="questions-list"></div>
+        </div>
+
+        <!-- Real-Time Populating Score & Concentric Onion -->
+        <div class="live-grid">
+          <div class="panel">
+            <div class="score-header">
+              <div>
+                <p class="kicker" id="live-company-kicker" style="margin-bottom:6px">LIVE ONION SCORE</p>
+                <div class="score-big-row">
+                  <span class="score-number" id="live-score-value">--</span>
+                  <span class="score-denom">/ 100</span>
+                </div>
+                <p class="score-grade" id="live-score-grade">Waiting for your agent to inspect your workspace...</p>
+              </div>
+              <div class="compute-pill mono" id="live-compute-badge">Local Compute</div>
             </div>
 
-            <div class="result-subhead">1. Ranked Risk Layers (Outermost Mortality First)</div>
-            <table class="mini-table">
-              <thead><tr><th>Rank</th><th>Layer</th><th>P50</th><th>P10-P90</th><th>Status</th></tr></thead>
-              <tbody id="out-layers"></tbody>
-            </table>
+            <div id="live-onion-svg" class="onion-svg-wrap"></div>
 
-            <div class="result-subhead">2. Global Bottleneck Drivers (Jansen Sobol Variance Share)</div>
-            <div id="out-sobol"></div>
+            <div class="live-subhead">Live Agent Reality-Proofing Feed</div>
+            <div id="live-sources-strip" class="sources-strip" hidden></div>
+            <ul id="live-activity-feed" class="activity-feed"></ul>
+          </div>
 
-            <div class="result-subhead">3. Paired Counterfactual Strategy Paths (CRN)</div>
-            <div id="out-paths" class="path-list"></div>
+          <div class="panel">
+            <div class="live-subhead" style="margin-top:0">7 Risk Layers (Populating Live)</div>
+            <div id="live-layers-list" class="live-layers-list"></div>
 
-            <div class="result-subhead">4. Highest Value-of-Information 7-Day Experiment</div>
-            <div id="out-voi" class="voi-card"></div>
+            <!-- Final Destiny v2.5 Deep Output (reveals automatically when compute completes) -->
+            <div id="final-brief-block" hidden>
+              <div class="live-subhead">Destiny v2.5 Verdict</div>
+              <p id="final-verdict" class="verdict-copy"></p>
 
-            <div id="out-seal" class="seal-strip"></div>
+              <div class="report-link-bar" id="final-report-bar" hidden>
+                <span>Shareable report:</span>
+                <a id="final-report-link" href="#" target="_blank" rel="noopener"></a>
+                <button id="copy-report-url-btn" class="btn btn-sm" type="button" style="margin-left:auto">Copy URL</button>
+              </div>
+
+              <div class="live-subhead">Top Bottleneck (Global Sobol Sensitivity)</div>
+              <div id="final-sobol"></div>
+
+              <div class="live-subhead">Recommended Path (Destiny CRN)</div>
+              <div id="final-paths" class="path-list"></div>
+
+              <div class="live-subhead">Cheapest 7-Day Peel Experiment</div>
+              <div id="final-voi" class="voi-card"></div>
+
+              <div id="final-seal" class="seal-strip"></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Why We Built It / Benchmark Proof -->
-    <section class="section" id="benchmark">
+    <!-- Section 2: Explain the 7 Layers of Risk in the Onion -->
+    <section class="section" id="layers">
       <div class="container">
         <div class="section-head">
-          <p class="kicker">Double-Blinded Self-Audit Proof</p>
-          <h2>We tested the top prediction stacks on ourselves before shipping.</h2>
+          <p class="kicker">The Onion Theory of Risk</p>
+          <h2>The 7 layers of risk standing between an idea and an investable business.</h2>
           <p>
-            Before releasing Destiny Onion MCP, we audited 11 open-source forecasting stacks and ran the strongest contender head-to-head against our own Destiny engine on our company's frozen 49-file corpus, sealed with SHA-256 and graded on 30, 60, and 90-day outcomes.
+            Every startup begins wrapped in stacked existential risks. Seasoned entrepreneurs do not burn time or capital scaling inner layers while an outer layer is still fatal. You peel one layer at a time with real evidence.
           </p>
         </div>
 
-        <div class="proof-grid">
-          <article class="proof-card">
-            <span class="proof-tag">Time-Series Foundation Models</span>
-            <h3>TimesFM, Chronos-2, StatsForecast</h3>
-            <p>Built for dense numeric telemetry with thousands of historical rows. Early-stage founders have 15 customer calls, shifting product shapes, and binary strategic forks, not 10 years of ERP logs.</p>
+        <div class="layers-grid">
+          <article class="layer-card">
+            <div class="layer-card-top">
+              <span class="layer-badge mono">L1</span>
+              <span class="layer-tag mono">Execution Gate</span>
+            </div>
+            <h3>Founder &amp; Focus</h3>
+            <p class="layer-q">Can you execute one decisive priority without fragmenting across side tracks?</p>
+            <p class="layer-peel"><strong>Peeled when:</strong> Ownership is clear, one primary bet is locked, and founder hours go directly to building and talking to buyers.</p>
           </article>
-          <article class="proof-card">
-            <span class="proof-tag">Raw LLM Superforecasters</span>
-            <h3>Prompted Chatbots &amp; Forecasters</h3>
-            <p>Prone to sycophancy and telling founders what they want to hear. Weak on coupled counterfactual policies where pausing four side tracks changes Market, Distribution, and Runway simultaneously.</p>
+
+          <article class="layer-card">
+            <div class="layer-card-top">
+              <span class="layer-badge mono">L2</span>
+              <span class="layer-tag mono">Packaging</span>
+            </div>
+            <h3>Product Definition</h3>
+            <p class="layer-q">Is the product concrete, clear, and deliverable without manual founder heroics?</p>
+            <p class="layer-peel"><strong>Peeled when:</strong> A cold user can reach real value in under 15 minutes with clear scope and pricing.</p>
           </article>
-          <article class="proof-card">
-            <span class="proof-tag">Open-Source Bayesian Champion</span>
-            <h3>PyMC v5 + SALib + MAPIE</h3>
-            <p>Honest 30-point hierarchical credible intervals and global Sobol sensitivity (catching L1 focus at 93.4% variance), but returned a 3-way tie at 30.0% across three strategies and broke the tie arbitrarily.</p>
+
+          <article class="layer-card">
+            <div class="layer-card-top">
+              <span class="layer-badge mono">L3</span>
+              <span class="layer-tag mono">Product-Market Fit</span>
+            </div>
+            <h3>Market &amp; ICP</h3>
+            <p class="layer-q">Does a specific buyer segment feel urgent pain and pay real money for this today?</p>
+            <p class="layer-peel"><strong>Peeled when:</strong> Unaffiliated buyers in one narrow segment pay full price and come back organically.</p>
           </article>
-          <article class="proof-card proof-card--highlight">
-            <span class="proof-tag">Destiny v2.5 Hybrid (This MCP)</span>
-            <h3>Best Open-Source Math + CRN World Model</h3>
-            <p>Combines exact Empirical-Bayes Beta-Binomial pooling, 80% split-conformal bands, and Jansen Global Sobol with Common Random Numbers paired rollouts and Pareto capital/hour tie-breaking in under 30ms.</p>
+
+          <article class="layer-card">
+            <div class="layer-card-top">
+              <span class="layer-badge mono">L4</span>
+              <span class="layer-tag mono">Unit Economics</span>
+            </div>
+            <h3>Technology &amp; Delivery</h3>
+            <p class="layer-q">Does the system actually work reliably with healthy gross margin under real load?</p>
+            <p class="layer-peel"><strong>Peeled when:</strong> Core workflows run reliably end to end with positive unit economics at your target price.</p>
+          </article>
+
+          <article class="layer-card">
+            <div class="layer-card-top">
+              <span class="layer-badge mono">L5</span>
+              <span class="layer-tag mono">Go-To-Market</span>
+            </div>
+            <h3>Distribution &amp; Acquisition</h3>
+            <p class="layer-q">Is there a repeatable channel putting qualified buyers in front of the product every week?</p>
+            <p class="layer-peel"><strong>Peeled when:</strong> One repeatable channel consistently converts qualified prospects without heroic one-off pushes.</p>
+          </article>
+
+          <article class="layer-card">
+            <div class="layer-card-top">
+              <span class="layer-badge mono">L6</span>
+              <span class="layer-tag mono">Moat</span>
+            </div>
+            <h3>Competition &amp; Defensibility</h3>
+            <p class="layer-q">If this works, what stops a frontier AI model or incumbent from copying it next quarter?</p>
+            <p class="layer-peel"><strong>Peeled when:</strong> Compounding workflow data, customer memory, or distribution lock-in survives the next base-model release.</p>
+          </article>
+
+          <article class="layer-card layer-card--wide">
+            <div class="layer-card-top">
+              <span class="layer-badge mono">L7</span>
+              <span class="layer-tag mono">Survival Clock</span>
+            </div>
+            <h3>Financing &amp; Runway</h3>
+            <p class="layer-q">Do your cash runway and burn rate cover the exact milestones required to raise or reach default-alive?</p>
+            <p class="layer-peel"><strong>Peeled when:</strong> Every dollar and week is calibrated to peel the single outermost risk layer before cash runs thin.</p>
           </article>
         </div>
-      </div>
-    </section>
 
-    <!-- MCP Tools Reference -->
-    <section class="section" id="tools">
-      <div class="container">
-        <div class="section-head">
-          <p class="kicker">Selective Context Over MCP</p>
-          <h2>Six tools. Zero blind drive dumps.</h2>
-          <p>
-            No multi-page onboarding forms. Your AI agent pulls only the 5 to 8 high-signal facts needed for L1 through L7, runs deterministic risk math, and returns an auditable decision brief you can share with your co-founder or board.
-          </p>
+        <div class="bottom-cta">
+          <button class="btn btn-primary btn-lg js-start-onion" type="button">Get your onion score now</button>
+          <p class="cta-sub">Start managing your business like a seasoned entrepreneur.</p>
         </div>
-
-        <div class="tools-grid">
-          <div class="tool-card">
-            <span class="tool-name">get_onion_taxonomy</span>
-            <h3>7-Layer Taxonomy &amp; Selective Checklist</h3>
-            <p>Guides your agent to inspect only relevant pitch notes, burn metrics, and call objections across L1 Founder Focus through L7 Runway.</p>
-          </div>
-          <div class="tool-card">
-            <span class="tool-name">peel_startup_onion</span>
-            <h3>Full Destiny v2.5 Onion Brief</h3>
-            <p>Computes ranked mortality P10/P50/P90, Sobol bottlenecks, CRN strategy rankings, Mermaid tree, SHA-256 seal, and a live shareable report link.</p>
-          </div>
-          <div class="tool-card">
-            <span class="tool-name">compare_strategy_paths</span>
-            <h3>Counterfactual What-If Simulator</h3>
-            <p>Pit custom founder debates head-to-head on identical latent random draws to see exact paired win rates, capital burn, and founder hours.</p>
-          </div>
-          <div class="tool-card">
-            <span class="tool-name">design_voi_experiment</span>
-            <h3>7-Day Cheapest Peel Test</h3>
-            <p>Produces a concrete, bounded 5 to 7 day experiment with an explicit kill/pivot rule for your single outermost risk layer.</p>
-          </div>
-          <div class="tool-card">
-            <span class="tool-name">score_sealed_predictions</span>
-            <h3>30/60/90-Day Calibration Grader</h3>
-            <p>Computes Brier score, Log Loss, and 80% empirical coverage against real outcomes so your strategy model earns trust empirically.</p>
-          </div>
-          <div class="tool-card">
-            <span class="tool-name">connect_mitosis_cortex</span>
-            <h3>Living Memory Graph Upgrade</h3>
-            <p>Optional opt-in bridge to Mitosis Cortex so your risk onion updates automatically as calls, emails, and metrics evolve.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Weekly 10 Briefs + Cortex Signup -->
-    <section class="section" id="briefs" style="border-bottom:none">
-      <div class="container signup-grid">
-        <div>
-          <p class="kicker">Weekly 10 Deep Risk Briefs + Mitosis Cortex</p>
-          <h2 style="margin:0 0 14px;font-size:clamp(1.8rem,3vw,2.6rem);font-weight:400;letter-spacing:-0.03em;line-height:1.15">
-            Want a live risk onion wired into your real calls, docs, and metrics?
-          </h2>
-          <p class="muted" style="margin:0 0 18px;font-size:1rem">
-            Every week we select 10 founders for a full Private SuperIntelligence computed risk brief and early access to Mitosis Cortex (portable, private startup memory over MCP). Drop your email and outermost risk layer below, or run the free MCP server locally right now.
-          </p>
-          <ul class="muted" style="padding-left:18px;margin:0;display:grid;gap:8px;font-size:0.92rem">
-            <li>Zero hidden telemetry when running local stdio mode (`destiny-onion-mcp`).</li>
-            <li>Remote MCP reports are opt-in and shareable only via unguessable link IDs.</li>
-            <li>Built by Alex Morris and Prakshal Jain at Mitosis Labs in San Francisco.</li>
-          </ul>
-        </div>
-
-        <form id="signup-form" class="signup-form">
-          <h3 style="margin:0;font-weight:500">Request Weekly Computed Brief / Cortex Access</h3>
-          <label class="field">Work Email
-            <input id="su-email" type="email" placeholder="founder@company.com" required />
-          </label>
-          <label class="field">Company / Startup Name
-            <input id="su-company" type="text" placeholder="Acme AI" maxlength="120" />
-          </label>
-          <label class="field">X / GitHub Handle (optional)
-            <input id="su-handle" type="text" placeholder="@founder" maxlength="80" />
-          </label>
-          <label class="field">Outermost Risk Layer Right Now
-            <select id="su-layer">
-              <option value="L1">L1: Founder, Team &amp; Focus Bandwidth</option>
-              <option value="L2">L2: Product Definition &amp; Packaging</option>
-              <option value="L3" selected>L3: Market &amp; ICP (Product-Market Fit)</option>
-              <option value="L4">L4: Technology, Privacy &amp; Delivery Economics</option>
-              <option value="L5">L5: Distribution, GTM &amp; Acquisition</option>
-              <option value="L6">L6: Competition &amp; Defensibility</option>
-              <option value="L7">L7: Financing, Burn &amp; Runway</option>
-            </select>
-          </label>
-          <button class="btn btn-primary" type="submit">Join Weekly 10 &amp; Cortex Queue</button>
-          <div id="signup-status" class="form-status muted" role="status"></div>
-        </form>
       </div>
     </section>
   </main>
@@ -308,7 +277,7 @@
       <span>Built by <a href="https://mitosislabs.ai" target="_blank" rel="noopener">Mitosis Labs</a> &amp; <a href="https://privatesuperintelligence.si" target="_blank" rel="noopener">Private SuperIntelligence</a></span>
       <div class="footer-links mono" style="font-size:0.78rem">
         <a href="https://github.com/OperatingSystem-1/destiny-onion-mcp" target="_blank" rel="noopener">GitHub</a>
-        <a href="/mcp">MCP Endpoint</a>
+        <a href="/mcp">MCP</a>
         <a href="/.well-known/mcp.json">mcp.json</a>
         <a href="/llms.txt">llms.txt</a>
       </div>

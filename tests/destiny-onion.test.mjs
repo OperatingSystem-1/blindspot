@@ -18,6 +18,8 @@ test("Destiny v2.5 engine produces honest epistemic intervals, global Sobol L1 s
   assert.equal(brief.engine, "destiny-v2.5-hybrid");
   assert.equal(brief.risk_layers.length, 7);
   assert.match(brief.prediction_seal_sha256, /^[a-f0-9]{64}$/);
+  assert.ok(brief.onion_score && brief.onion_score.score_p50 >= 0 && brief.onion_score.score_p50 <= 100);
+  assert.ok(brief.onion_score.score_p10 <= brief.onion_score.score_p50 && brief.onion_score.score_p50 <= brief.onion_score.score_p90);
 
   // Epistemic width must reflect small-sample uncertainty (no fake <2% error bars)
   for (const layer of brief.risk_layers) {
@@ -65,7 +67,7 @@ test("MCP protocol router handles initialize, tools/list, tools/call, prompts, a
   assert.equal(init.result.serverInfo.name, "destiny-onion-mcp");
 
   const listed = await handleMcpRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" });
-  assert.equal(listed.result.tools.length, 6);
+  assert.equal(listed.result.tools.length, 9);
 
   const tax = await handleMcpRequest({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "get_onion_taxonomy", arguments: {} } });
   assert.equal(tax.result.isError, false);
@@ -124,7 +126,7 @@ test("Cloudflare Worker serves /healthz, /.well-known/mcp.json, /llms.txt, POST 
     env
   );
   const mcpJson = await mcpRes.json();
-  assert.equal(mcpJson.result.tools.length, 6);
+  assert.equal(mcpJson.result.tools.length, 9);
 
   const peelRes = await worker.fetch(
     new Request("https://onion.mitosislabs.ai/api/peel", {
@@ -136,4 +138,119 @@ test("Cloudflare Worker serves /healthz, /.well-known/mcp.json, /llms.txt, POST 
   );
   const peelJson = await peelRes.json();
   assert.equal(peelJson.risk_layers.length, 7);
+  assert.ok(typeof peelJson.onion_score.score_p50 === "number");
+});
+
+test("Live session lifecycle: create -> guide -> layer stream -> blank-filling Q&A -> local compute brief_complete", async () => {
+  const env = { SITE_URL: "https://onion.mitosislabs.ai" };
+
+  // 1. Create live session
+  const createRes = await worker.fetch(
+    new Request("https://onion.mitosislabs.ai/api/sessions", { method: "POST" }),
+    env
+  );
+  assert.equal(createRes.status, 200);
+  const created = await createRes.json();
+  const sid = created.session_id;
+  assert.match(sid, /^on_[a-f0-9]{10}$/);
+  assert.ok(created.prompt.includes(sid));
+  assert.equal(created.state.status, "waiting");
+
+  // 2. Agent opens runbook -> session flips to active immediately
+  const guideRes = await worker.fetch(
+    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/guide`),
+    env
+  );
+  assert.equal(guideRes.status, 200);
+  const guideText = await guideRes.text();
+  assert.ok(guideText.includes("--compute"));
+
+  const afterGuide = await (
+    await worker.fetch(new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}`), env)
+  ).json();
+  assert.equal(afterGuide.status, "active");
+
+  // 3. Agent streams L3 layer progress
+  const layerRes = await worker.fetch(
+    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/event`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "layer_update",
+        layer_id: "L3",
+        k_obs: 2,
+        n_obs: 6,
+        summary: "2 paying pilots found in billing notes.",
+        evidence: ["2 paid pilots at $1,500/mo"],
+        source_checked: "stripe-export.csv"
+      })
+    }),
+    env
+  );
+  assert.equal(layerRes.status, 200);
+  const afterLayer = await layerRes.json();
+  assert.equal(afterLayer.state.layers.L3.k_obs, 2);
+  assert.equal(afterLayer.state.preliminary_score.layers_scored, 1);
+
+  // 4. Agent asks a blank-filling question on the page
+  const qRes = await worker.fetch(
+    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/event`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "ask_question",
+        question_id: "q_runway",
+        layer_id: "L7",
+        question: "What is your current cash on hand and monthly burn?"
+      })
+    }),
+    env
+  );
+  const afterQ = await qRes.json();
+  assert.equal(afterQ.state.status, "needs_input");
+  assert.equal(afterQ.state.questions.length, 1);
+
+  // 5. Founder answers directly on the page
+  const ansRes = await worker.fetch(
+    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/answers`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question_id: "q_runway", answer: "$120k cash, $15k/mo burn" })
+    }),
+    env
+  );
+  const afterAns = await ansRes.json();
+  assert.equal(afterAns.state.status, "active");
+
+  // 6. Agent reads founder answer
+  const readAns = await (
+    await worker.fetch(new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/answers`), env)
+  ).json();
+  assert.equal(readAns.unanswered_count, 0);
+  assert.equal(readAns.questions[0].answer, "$120k cash, $15k/mo burn");
+
+  // 7. Compute Destiny v2.5 locally via CLI --compute and push brief_complete
+  const cliProc = spawn(process.execPath, [BIN_PATH, "--compute"], { stdio: ["pipe", "pipe", "pipe"] });
+  let cliOut = "";
+  cliProc.stdout.on("data", (c) => {
+    cliOut += c.toString("utf8");
+  });
+  cliProc.stdin.write(JSON.stringify(DEMO_PRESETS["preseed-ai-saas"]));
+  cliProc.stdin.end();
+  await new Promise((resolve) => cliProc.on("close", resolve));
+  const localBrief = JSON.parse(cliOut);
+  assert.ok(localBrief.onion_score.score_p50 > 0);
+
+  const doneRes = await worker.fetch(
+    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/event`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "brief_complete", brief: localBrief, compute_mode: "local" })
+    }),
+    env
+  );
+  const doneJson = await doneRes.json();
+  assert.equal(doneJson.state.status, "completed");
+  assert.equal(doneJson.state.compute_mode, "local");
+  assert.equal(doneJson.state.brief.onion_score.score_p50, localBrief.onion_score.score_p50);
 });

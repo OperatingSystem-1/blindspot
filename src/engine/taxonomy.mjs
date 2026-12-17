@@ -107,14 +107,21 @@ export const ONION_TAXONOMY = [
 ];
 
 export const SELECTIVE_INGESTION_CHECKLIST = {
-  principle: "Selective context gathering: never dump an entire Google Drive or repo blindly. Pull only the 5 to 8 high-signal facts needed to score L1 through L7 accurately.",
+  principle:
+    "Selective reality-proofing: never dump an entire Google Drive or repo blindly, and never fabricate traction. Inspect only the high-signal local files and tools you already have access to, verify every claim against real evidence, and ask the founder on the live page whenever critical facts are missing.",
   recommended_sources: [
-    { source: "README / pitch deck / one-pager", extracts: "Product positioning (L2), target ICP (L3), competitive wedge (L6)" },
-    { source: "Latest investor update or metrics sheet", extracts: "MRR, burn, cash runway (L7), active users and conversion rates (L5)" },
-    { source: "Last 5 to 10 customer call notes or lost-deal logs", extracts: "Buyer urgency, willingness to pay, top objections (L3)" },
-    { source: "Issue tracker / active sprint board", extracts: "Parallel initiatives, founder focus fragmentation (L1), critical bugs (L4)" }
+    { source: "README / pitch deck / landing page / notes", extracts: "Product definition and packaging (L2), target ICP (L3), competitive wedge (L6)" },
+    { source: "Financials, Stripe, bank/burn sheet, or investor update", extracts: "Cash on hand, monthly burn, MRR, runway (L7), real paid conversion (L5)" },
+    { source: "Customer call notes, CRM, support inbox, or lost-deal logs", extracts: "Buyer urgency, willingness to pay, real paying users vs friendly demos, top objections (L3)" },
+    { source: "Git repo, issue tracker, calendar, or sprint board", extracts: "Parallel side tracks and founder focus bandwidth (L1), delivery reliability and unit economics (L4)" }
   ],
-  max_clarifying_questions: 3,
+  reality_proofing_rules: [
+    "Count only verifiable proof toward k_obs (paid invoices, signed LOIs, live metrics, working code, shipped tests). Friendly compliments and unshipped plans do not peel a layer.",
+    "Never guess cash on hand, monthly burn, MRR, or paying customer counts. If missing from local files, ask the founder on the live page via ask_founder_question.",
+    "Report each layer's findings to the live session as soon as you evaluate it so the founder sees their onion score populate in real time.",
+    "Run the Destiny v2.5 computation locally on the founder's machine whenever Node.js is available instead of offloading compute to the cloud."
+  ],
+  max_clarifying_questions: 5,
   scoring_guide: {
     k_obs_meaning: "Number of verified positive proof signals observed for this layer (integer >= 0).",
     n_obs_meaning: "Total evidence checks evaluated for this layer (integer >= 1, typically 4 to 10). Thin evidence (small n_obs) intentionally widens P10 to P90 uncertainty bounds."

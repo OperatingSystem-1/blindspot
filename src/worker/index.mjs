@@ -12,6 +12,15 @@ import { DEMO_PRESETS, ONION_TAXONOMY } from "../engine/taxonomy.mjs";
 import { runDestinyOnion } from "../engine/destiny-v25.mjs";
 import { handleMcpRequest, SERVER_INFO, TOOLS } from "../mcp/protocol.mjs";
 import { renderReportHtml } from "./report-html.mjs";
+import {
+  applySessionEvent,
+  buildAgentGuide,
+  buildAgentPrompt,
+  createSession,
+  getSession,
+  isValidSessionId,
+  saveSession
+} from "./sessions.mjs";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -164,9 +173,34 @@ export default {
         );
       }
 
+      const urlSessionId = url.searchParams.get("session");
+      const defaultSessionId = isValidSessionId(urlSessionId) ? urlSessionId : null;
+
       const context = {
         source: "mcp-http",
-        saveReport: async (brief, meta) => persistReport(env, brief, meta)
+        defaultSessionId,
+        saveReport: async (brief, meta) => persistReport(env, brief, meta),
+        pushSessionEvent: async (sid, ev) => {
+          const targetId = sid || defaultSessionId;
+          if (!isValidSessionId(targetId)) return null;
+          const st = await getSession(env, targetId);
+          if (!st) return null;
+          applySessionEvent(st, ev);
+          await saveSession(env, st);
+          return st;
+        },
+        fetchSessionAnswers: async (sid) => {
+          const targetId = sid || defaultSessionId;
+          if (!isValidSessionId(targetId)) return null;
+          const st = await getSession(env, targetId);
+          if (!st) return null;
+          return {
+            session_id: st.session_id,
+            status: st.status,
+            unanswered_count: (st.questions || []).filter((q) => !q.answer).length,
+            questions: st.questions || []
+          };
+        }
       };
 
       const sessionId = request.headers.get("Mcp-Session-Id") || crypto.randomUUID();
@@ -200,6 +234,122 @@ export default {
         return new Response(null, { status: 202, headers: { ...CORS_HEADERS, ...extraHeaders } });
       }
       return jsonResponse(response, 200, extraHeaders);
+    }
+
+    // ---- Live Agent Session Endpoints (Browser <-> Local Agent Real-Time Sync) ----
+    if (pathname === "/api/sessions" && request.method === "POST") {
+      const state = await createSession(env);
+      await recordEvent(env, "session_created", null, "web");
+      return jsonResponse({
+        session_id: state.session_id,
+        prompt: buildAgentPrompt(state.session_id, siteUrl),
+        guide_url: `${siteUrl}/api/sessions/${state.session_id}/guide`,
+        mcp_url: `${siteUrl}/mcp?session=${state.session_id}`,
+        session_url: `${siteUrl}/?session=${state.session_id}`,
+        state
+      });
+    }
+
+    const sessionMatch = pathname.match(/^\/api\/sessions\/(on_[a-f0-9]{8,16})(?:\/(guide|event|answers))?$/i);
+    if (sessionMatch) {
+      const sessionId = sessionMatch[1];
+      const subroute = sessionMatch[2] || "";
+      const state = await getSession(env, sessionId);
+      if (!state) {
+        return jsonResponse({ error: "Session not found" }, 404);
+      }
+
+      if (subroute === "" && request.method === "GET") {
+        return jsonResponse(state);
+      }
+
+      if (subroute === "guide" && request.method === "GET") {
+        if (state.status === "waiting") {
+          applySessionEvent(state, {
+            type: "agent_connected",
+            agent_name: "Your Agent",
+            compute_mode: "local",
+            message: "Agent opened the reality-proofing runbook. Scanning your local context..."
+          });
+          await saveSession(env, state);
+        }
+        return new Response(buildAgentGuide(sessionId, siteUrl), {
+          headers: { "Content-Type": "text/markdown; charset=utf-8", ...CORS_HEADERS }
+        });
+      }
+
+      if (subroute === "answers" && request.method === "GET") {
+        const questions = state.questions || [];
+        return jsonResponse({
+          session_id: state.session_id,
+          status: state.status,
+          unanswered_count: questions.filter((q) => !q.answer).length,
+          questions
+        });
+      }
+
+      if (subroute === "answers" && request.method === "POST") {
+        let body;
+        try {
+          body = await request.json();
+        } catch {
+          return jsonResponse({ error: "Invalid JSON payload" }, 400);
+        }
+        const questionId = String(body.question_id || "").trim();
+        const answer = String(body.answer || "").trim();
+        if (!questionId || !answer) {
+          return jsonResponse({ error: "question_id and answer are required" }, 400);
+        }
+        applySessionEvent(state, { type: "founder_answer", question_id: questionId, answer });
+        await saveSession(env, state);
+        return jsonResponse({ ok: true, state });
+      }
+
+      if (subroute === "event" && request.method === "POST") {
+        let body;
+        try {
+          body = await request.json();
+        } catch {
+          return jsonResponse({ error: "Invalid JSON payload" }, 400);
+        }
+
+        // Allow locally computed Destiny v2.5 brief directly (zero cloud compute),
+        // or fallback to running Destiny v2.5 here only if agent sent raw peel_input.
+        if (body.type === "brief_complete") {
+          let finalBrief = body.brief;
+          let computeMode = body.compute_mode || "local";
+          if (!finalBrief && body.peel_input) {
+            finalBrief = await runDestinyOnion(body.peel_input);
+            computeMode = "remote";
+          }
+          if (!finalBrief || !Array.isArray(finalBrief.risk_layers)) {
+            return jsonResponse({ error: "brief_complete requires a valid Destiny brief or peel_input" }, 400);
+          }
+          let reportUrl = finalBrief.shareable_report_url || null;
+          if (!reportUrl && env.DB) {
+            try {
+              reportUrl = await persistReport(env, finalBrief, { source: `session-${computeMode}` });
+            } catch {
+              reportUrl = null;
+            }
+          }
+          applySessionEvent(state, {
+            type: "brief_complete",
+            brief: finalBrief,
+            compute_mode: computeMode,
+            report_url: reportUrl
+          });
+          await saveSession(env, state);
+          await recordEvent(env, "session_completed", "peel_startup_onion", `session-${computeMode}`);
+          return jsonResponse({ ok: true, report_url: reportUrl, state });
+        }
+
+        applySessionEvent(state, body);
+        await saveSession(env, state);
+        return jsonResponse({ ok: true, state });
+      }
+
+      return jsonResponse({ error: "Method not allowed" }, 405);
     }
 
     // ---- Interactive Browser Calculator API ----

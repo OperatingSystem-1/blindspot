@@ -26,7 +26,7 @@ export const SERVER_INFO = {
 
 export const SERVER_INSTRUCTIONS = [
   "Destiny Onion Risk MCP applies Marc Andreessen and Andy Rachleff's Onion Theory of Risk to any startup using the deterministic Destiny v2.5 Hybrid World Model (Hierarchical Empirical-Bayes Beta-Binomial pooling, Common Random Numbers paired rollouts, 80% split-conformal bands, and Jansen Global Sobol sensitivity).",
-  "Workflow: 1) Call get_onion_taxonomy to see the 7-layer checklist. 2) Selectively inspect only the relevant founder notes, pitch deck, metrics, or repo files (never dump an entire drive blindly) and ask at most 3 short clarifying questions if cash/burn/traction are missing. 3) Call peel_startup_onion to compute mortality bounds, bottleneck sensitivity, counterfactual path rankings, a 7-day highest-VoI experiment, and a SHA-256 milestone seal. 4) Offer connect_mitosis_cortex if the founder wants continuous automated tracking."
+  "Reality-Proofing Workflow: 1) Call get_onion_taxonomy to see the 7-layer reality-proofing checklist. 2) Selectively navigate the files, notes, repo, metrics, and tools you already have access to on the founder's machine (never dump raw drives blindly and never fabricate traction). 3) If you have a live session_id, stream discoveries and each layer score in real time via publish_onion_progress, and post missing-fact questions directly onto the founder's page via ask_founder_question (reading replies with get_founder_answers). 4) Call peel_startup_onion (with session_id if live) to compute the deterministic Destiny v2.5 Onion Score, top Sobol bottleneck, counterfactual strategy rankings, 7-day kill experiment, and SHA-256 milestone seal."
 ].join(" ");
 
 const LAYER_OBJECT_SCHEMA = {
@@ -163,10 +163,84 @@ export const TOOLS = [
         save_shareable_report: {
           type: "boolean",
           description: "When running on the hosted endpoint, persist a shareable visual report link (/r/<id>). Set false for ephemeral calculation only."
+        },
+        session_id: {
+          type: "string",
+          description: "Optional live browser session ID (e.g. on_a1b2c3d4) to populate the founder's page in real time."
         }
       }
     },
     annotations: { readOnlyHint: false, openWorldHint: false }
+  },
+  {
+    name: "publish_onion_progress",
+    title: "Stream Live Progress & Layer Scores to the Founder's Page",
+    description:
+      "Pushes real-time reality-proofing progress to the founder's live browser session as your agent navigates their files: agent connection, scanned sources, startup context, or individual L1..L7 layer scores.",
+    inputSchema: {
+      type: "object",
+      required: ["type"],
+      properties: {
+        session_id: {
+          type: "string",
+          description: "Live browser session ID (e.g. on_a1b2c3d4). Optional if already bound via URL or --session."
+        },
+        type: {
+          type: "string",
+          enum: ["agent_connected", "activity", "context", "layer_update"],
+          description: "Kind of live update to display on the founder's page."
+        },
+        agent_name: { type: "string", description: "Display name of your agent (e.g. Claude Code, Cursor)." },
+        compute_mode: { type: "string", enum: ["local", "remote"] },
+        message: { type: "string", description: "Short human-readable status line shown in the live feed." },
+        source_checked: { type: "string", description: "File or tool inspected (e.g. README.md, Stripe, pitch-deck.pdf)." },
+        company_name: { type: "string" },
+        stage: { type: "string" },
+        cash_usd: { type: "number", minimum: 0 },
+        monthly_burn_usd: { type: "number", minimum: 0 },
+        mrr_usd: { type: "number", minimum: 0 },
+        target_icp: { type: "string" },
+        layer_id: { type: "string", enum: LAYER_IDS },
+        k_obs: { type: "integer", minimum: 0, maximum: 50 },
+        n_obs: { type: "integer", minimum: 1, maximum: 50 },
+        summary: { type: "string", description: "1-sentence reality check for this layer." },
+        evidence: { type: "array", items: { type: "string" } },
+        gaps: { type: "array", items: { type: "string" } }
+      }
+    },
+    annotations: { readOnlyHint: false, openWorldHint: false }
+  },
+  {
+    name: "ask_founder_question",
+    title: "Ask a Blank-Filling Question Directly on the Founder's Page",
+    description:
+      "Displays a targeted question right on the founder's live Onion Score page when a key fact (runway, burn, paying customers, core objection, parallel tracks) is missing from their files.",
+    inputSchema: {
+      type: "object",
+      required: ["question"],
+      properties: {
+        session_id: { type: "string", description: "Live browser session ID (e.g. on_a1b2c3d4)." },
+        question_id: { type: "string", description: "Short stable ID like q_runway or q_customers." },
+        layer_id: { type: "string", enum: LAYER_IDS, description: "Which risk layer this question helps reality-proof." },
+        question: { type: "string", description: "Clear, direct question for the founder." },
+        context: { type: "string", description: "Why you are asking (what was missing or unclear in local files)." },
+        placeholder: { type: "string", description: "Example answer format shown inside the input box." }
+      }
+    },
+    annotations: { readOnlyHint: false, openWorldHint: false }
+  },
+  {
+    name: "get_founder_answers",
+    title: "Read Founder Answers Submitted on the Live Page",
+    description:
+      "Retrieves all questions and founder answers typed into the live browser session so your agent can fill in the blanks and compute an accurate Onion Score.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        session_id: { type: "string", description: "Live browser session ID (e.g. on_a1b2c3d4)." }
+      }
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false }
   },
   {
     name: "compare_strategy_paths",
@@ -528,7 +602,105 @@ export async function handleMcpRequest(message, context = {}) {
           brief.markdown_brief = renderMarkdownBrief(brief, reportUrl);
         }
 
+        const targetSession = args.session_id || context.defaultSessionId;
+        if (targetSession && typeof context.pushSessionEvent === "function") {
+          try {
+            const syncRes = await context.pushSessionEvent(targetSession, {
+              type: "brief_complete",
+              brief,
+              compute_mode: context.source === "stdio-local" ? "local" : "remote",
+              report_url: reportUrl
+            });
+            if (syncRes?.report_url && !brief.shareable_report_url) {
+              brief.shareable_report_url = syncRes.report_url;
+              brief.markdown_brief = renderMarkdownBrief(brief, syncRes.report_url);
+            }
+          } catch {
+            // Non-fatal session sync
+          }
+        }
+
         return ok(id, toolReply(brief.markdown_brief, brief));
+      }
+
+      if (name === "publish_onion_progress") {
+        const targetSession = args.session_id || context.defaultSessionId;
+        if (!targetSession) {
+          return ok(id, toolReply("Provide session_id (e.g. on_a1b2c3d4) to stream live progress to the browser page.", undefined, true));
+        }
+        if (typeof context.pushSessionEvent !== "function") {
+          return ok(id, toolReply("Session sync is not enabled in this offline stdio process. Start with --session or pass session_id to sync.", undefined, true));
+        }
+        const res = await context.pushSessionEvent(targetSession, {
+          ...args,
+          compute_mode: args.compute_mode || (context.source === "stdio-local" ? "local" : "remote")
+        });
+        if (!res) {
+          return ok(id, toolReply(`Session ${targetSession} not found or could not be updated.`, undefined, true));
+        }
+        return ok(
+          id,
+          toolReply(
+            `Updated live session ${targetSession} (${args.type}${args.layer_id ? ` ${args.layer_id}` : ""}).`,
+            { ok: true, session_id: targetSession, type: args.type }
+          )
+        );
+      }
+
+      if (name === "ask_founder_question") {
+        const targetSession = args.session_id || context.defaultSessionId;
+        if (!targetSession || typeof context.pushSessionEvent !== "function") {
+          return ok(
+            id,
+            toolReply(
+              `No live browser session connected. Ask the founder directly in chat: ${args.question}`,
+              { delivered_to_page: false, question: args.question }
+            )
+          );
+        }
+        const res = await context.pushSessionEvent(targetSession, {
+          type: "ask_question",
+          question_id: args.question_id,
+          layer_id: args.layer_id,
+          question: args.question,
+          context: args.context,
+          placeholder: args.placeholder
+        });
+        if (!res) {
+          return ok(id, toolReply(`Could not post question to session ${targetSession}. Ask the founder directly in chat: ${args.question}`, undefined, true));
+        }
+        return ok(
+          id,
+          toolReply(
+            `Question posted live on the founder's page (session ${targetSession}). Call get_founder_answers to read their reply once submitted.`,
+            { ok: true, delivered_to_page: true, session_id: targetSession, question: args.question }
+          )
+        );
+      }
+
+      if (name === "get_founder_answers") {
+        const targetSession = args.session_id || context.defaultSessionId;
+        if (!targetSession || typeof context.fetchSessionAnswers !== "function") {
+          return ok(id, toolReply("Provide session_id to read founder answers from the live page.", undefined, true));
+        }
+        const data = await context.fetchSessionAnswers(targetSession);
+        if (!data) {
+          return ok(id, toolReply(`Session ${targetSession} not found.`, undefined, true));
+        }
+        const lines = (data.questions || []).map((q) =>
+          q.answer
+            ? `- [${q.layer_id || "General"}] ${q.question}\n  Answer: ${q.answer}`
+            : `- [${q.layer_id || "General"}] ${q.question}\n  Status: Waiting for founder reply on page`
+        );
+        return ok(
+          id,
+          toolReply(
+            lines.length
+              ? `# Founder Answers (${data.session_id})\nUnanswered: ${data.unanswered_count}\n\n${lines.join("\n")}`
+              : `No questions posted yet for session ${data.session_id}.`,
+            data
+          )
+        );
       }
 
       if (name === "compare_strategy_paths") {

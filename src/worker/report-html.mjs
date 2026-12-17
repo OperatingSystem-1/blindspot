@@ -183,6 +183,7 @@ export function renderReportHtml(brief, reportId, siteUrl = "https://onion.mitos
       <div>
         <p class="kicker">Destiny World Model v2.5 Report | ${esc(brief.stage)}</p>
         <h1>${esc(brief.company_name)}</h1>
+        ${brief.onion_score ? `<p class="mono" style="margin:0 0 14px;font-size:1.05rem;color:var(--amber)">Onion Score: <strong>${esc(brief.onion_score.score_p50)} / 100</strong> <span class="muted">(${esc(brief.onion_score.score_p10)} to ${esc(brief.onion_score.score_p90)} P10-P90, ${esc(brief.onion_score.grade_label)})</span></p>` : ""}
         <p class="verdict">${esc(brief.executive_verdict)}</p>
         <div class="meta-strip mono">
           <span>Cash: $${Number(brief.snapshot.cash_usd).toLocaleString("en-US")}</span>

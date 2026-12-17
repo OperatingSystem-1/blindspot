@@ -525,6 +525,20 @@ export async function runDestinyOnion(input = {}) {
     };
   }
 
+  // Overall Onion Score (0 to 100): higher = more risk layers peeled, derived directly from sequential survival draws
+  const onionScoreSamples = new Array(nRollouts);
+  for (let s = 0; s < nRollouts; s += 1) {
+    let survSum = 0;
+    for (const lid of LAYER_IDS) {
+      survSum += 100.0 - layerMortSamples[lid][s];
+    }
+    onionScoreSamples[s] = survSum / LAYER_IDS.length;
+  }
+  onionScoreSamples.sort((a, b) => a - b);
+  const onionScoreP50 = round(quantile(onionScoreSamples, 0.50), 1);
+  const onionScoreP10 = round(quantile(onionScoreSamples, 0.10), 1);
+  const onionScoreP90 = round(quantile(onionScoreSamples, 0.90), 1);
+
   const rankedIds = LAYER_IDS.slice().sort((a, b) => layerSummary[b].p50 - layerSummary[a].p50);
   const riskLayers = rankedIds.map((lid, idx) => {
     const L = layersEv[lid];
@@ -819,6 +833,24 @@ export async function runDestinyOnion(input = {}) {
   });
   const predictionSealSha256 = await sha256Hex(sealPayload);
 
+  const layersPeeledCount = riskLayers.filter((r) => r.peel_status === "peeled").length;
+  const layersPartialCount = riskLayers.filter((r) => r.peel_status === "partially_peeled").length;
+  let onionGrade = "Raw Idea (High Risk)";
+  if (onionScoreP50 >= 75) onionGrade = "Investable & Scaling";
+  else if (onionScoreP50 >= 55) onionGrade = "Repeatable Traction";
+  else if (onionScoreP50 >= 38) onionGrade = "Early Proof (Peeling)";
+  else if (onionScoreP50 >= 22) onionGrade = "Fragile (Unpeeled Core)";
+
+  const onionScore = {
+    score_p50: onionScoreP50,
+    score_p10: onionScoreP10,
+    score_p90: onionScoreP90,
+    layers_peeled: layersPeeledCount,
+    layers_partially_peeled: layersPartialCount,
+    total_layers: LAYER_IDS.length,
+    grade_label: onionGrade
+  };
+
   const brief = {
     schema_version: "2.5",
     engine: "destiny-v2.5-hybrid",
@@ -826,6 +858,7 @@ export async function runDestinyOnion(input = {}) {
     stage,
     computed_at: computedAt,
     prediction_seal_sha256: predictionSealSha256,
+    onion_score: onionScore,
     snapshot: {
       cash_usd: cashUsd,
       monthly_burn_usd: monthlyBurnUsd,
@@ -996,8 +1029,13 @@ export function renderMarkdownBrief(brief, reportUrl = null) {
 
   const reportBlock = reportUrl ? `\n**Live Shareable Report & Visual Onion:** ${reportUrl}\n` : "";
 
+  const scoreLine = brief.onion_score
+    ? `**Onion Score:** **${brief.onion_score.score_p50} / 100** (${brief.onion_score.score_p10} to ${brief.onion_score.score_p90} P10-P90, ${brief.onion_score.grade_label}, ${brief.onion_score.layers_peeled}/${brief.onion_score.total_layers} layers peeled)\n`
+    : "";
+
   return [
     `# Onion Theory of Risk Brief: ${brief.company_name}`,
+    scoreLine,
     reportBlock,
     `> ${brief.executive_verdict}`,
     "",
