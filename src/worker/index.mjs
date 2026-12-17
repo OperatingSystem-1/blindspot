@@ -194,11 +194,16 @@ export default {
           if (!isValidSessionId(targetId)) return null;
           const st = await getSession(env, targetId);
           if (!st) return null;
+          const questions = st.questions || [];
+          const layerNotes = (st.queue || [])
+            .filter((x) => x.kind === "layer" && x.status === "answered" && x.response && x.response !== "Confirmed")
+            .map((x) => ({ layer_id: x.layer_id, note: x.response }));
           return {
             session_id: st.session_id,
             status: st.status,
-            unanswered_count: (st.questions || []).filter((q) => !q.answer).length,
-            questions: st.questions || []
+            unanswered_count: questions.filter((q) => !q.answer && !q.skipped).length,
+            questions,
+            layer_notes: layerNotes
           };
         }
       };
@@ -245,7 +250,7 @@ export default {
         prompt: buildAgentPrompt(state.session_id, siteUrl),
         guide_url: `${siteUrl}/api/sessions/${state.session_id}/guide`,
         mcp_url: `${siteUrl}/mcp?session=${state.session_id}`,
-        session_url: `${siteUrl}/?session=${state.session_id}`,
+        session_url: `${siteUrl}/live?session=${state.session_id}`,
         state
       });
     }
@@ -280,11 +285,15 @@ export default {
 
       if (subroute === "answers" && request.method === "GET") {
         const questions = state.questions || [];
+        const layerNotes = (state.queue || [])
+          .filter((x) => x.kind === "layer" && x.status === "answered" && x.response && x.response !== "Confirmed")
+          .map((x) => ({ layer_id: x.layer_id, note: x.response }));
         return jsonResponse({
           session_id: state.session_id,
           status: state.status,
-          unanswered_count: questions.filter((q) => !q.answer).length,
-          questions
+          unanswered_count: questions.filter((q) => !q.answer && !q.skipped).length,
+          questions,
+          layer_notes: layerNotes
         });
       }
 
@@ -295,12 +304,21 @@ export default {
         } catch {
           return jsonResponse({ error: "Invalid JSON payload" }, 400);
         }
-        const questionId = String(body.question_id || "").trim();
+        const itemId = String(body.item_id || body.question_id || "").trim();
         const answer = String(body.answer || "").trim();
-        if (!questionId || !answer) {
-          return jsonResponse({ error: "question_id and answer are required" }, 400);
+        const skipped = Boolean(body.skipped);
+        const confirm = Boolean(body.confirm);
+        if (!itemId || (!skipped && !answer && !confirm)) {
+          return jsonResponse({ error: "item_id (or question_id) and answer, confirm, or skipped=true are required" }, 400);
         }
-        applySessionEvent(state, { type: "founder_answer", question_id: questionId, answer });
+        applySessionEvent(state, {
+          type: "founder_answer",
+          item_id: itemId,
+          question_id: itemId,
+          answer,
+          skipped,
+          confirm
+        });
         await saveSession(env, state);
         return jsonResponse({ ok: true, state });
       }

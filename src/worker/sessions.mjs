@@ -58,6 +58,7 @@ function createInitialState(sessionId) {
     ],
     layers,
     questions: [],
+    queue: [],
     preliminary_score: null,
     brief: null,
     report_url: null,
@@ -184,7 +185,17 @@ function recomputePreliminaryScore(state) {
 }
 
 function hasOpenQuestions(state) {
-  return (state.questions || []).some((q) => !q.answer);
+  return (state.questions || []).some((q) => !q.answer && !q.skipped);
+}
+
+function upsertQueueItem(state, item) {
+  state.queue = state.queue || [];
+  const existing = state.queue.find((x) => x.id === item.id);
+  if (existing) {
+    Object.assign(existing, item);
+  } else {
+    state.queue.push(item);
+  }
 }
 
 export function applySessionEvent(state, event = {}) {
@@ -271,6 +282,23 @@ export function applySessionEvent(state, event = {}) {
     }
 
     recomputePreliminaryScore(state);
+    upsertQueueItem(state, {
+      id: `layer_${lid}`,
+      kind: "layer",
+      layer_id: lid,
+      title: `${lid}: ${TAXONOMY_BY_ID[lid].name}`,
+      question: state.layers[lid].summary || `Found ${kObs}/${nObs} verified proofs for ${TAXONOMY_BY_ID[lid].short_name}. Does this match reality?`,
+      evidence: state.layers[lid].evidence,
+      gaps: state.layers[lid].gaps,
+      k_obs: kObs,
+      n_obs: nObs,
+      mortality_p50: state.layers[lid].mortality_p50,
+      placeholder: "Optional correction or extra context (or leave blank to confirm)...",
+      status: "pending",
+      response: null,
+      created_at: now,
+      resolved_at: null
+    });
     appendActivity(
       state,
       "layer",
@@ -298,8 +326,22 @@ export function applySessionEvent(state, event = {}) {
         context: String(event.context || "").slice(0, 240),
         placeholder: String(event.placeholder || "Type your answer...").slice(0, 140),
         answer: null,
+        skipped: false,
         asked_at: now,
         answered_at: null
+      });
+      upsertQueueItem(state, {
+        id: qId,
+        kind: "question",
+        layer_id: lid,
+        title: lid ? `${lid}: ${TAXONOMY_BY_ID[lid].short_name}` : "Quick question from your agent",
+        question: qText,
+        context: String(event.context || "").slice(0, 240),
+        placeholder: String(event.placeholder || "Type your answer...").slice(0, 140),
+        status: "pending",
+        response: null,
+        created_at: now,
+        resolved_at: null
       });
       appendActivity(state, "question", `Asked founder (${lid || "General"}): ${qText}`, lid ? { layer_id: lid } : {});
     }
@@ -310,15 +352,43 @@ export function applySessionEvent(state, event = {}) {
   }
 
   if (type === "founder_answer") {
-    const qId = String(event.question_id || "");
+    const itemId = String(event.item_id || event.question_id || "");
+    const skipped = Boolean(event.skipped);
     const ans = String(event.answer || "").trim().slice(0, 1200);
-    if (!qId || !ans) return state;
-    const q = (state.questions || []).find((item) => item.id === qId);
+    if (!itemId || (!skipped && !ans && !event.confirm)) return state;
+
+    const q = (state.questions || []).find((item) => item.id === itemId);
     if (q) {
-      q.answer = ans;
-      q.answered_at = now;
-      appendActivity(state, "answer", `Founder answered (${q.layer_id || "General"}): "${ans.slice(0, 110)}"`);
+      if (skipped) {
+        q.skipped = true;
+        q.answered_at = now;
+        appendActivity(state, "answer", `Founder skipped (${q.layer_id || "General"}): ${q.question.slice(0, 80)}`);
+      } else if (ans) {
+        q.answer = ans;
+        q.skipped = false;
+        q.answered_at = now;
+        appendActivity(state, "answer", `Founder answered (${q.layer_id || "General"}): "${ans.slice(0, 110)}"`);
+      }
     }
+
+    const qItem = (state.queue || []).find((item) => item.id === itemId);
+    if (qItem) {
+      qItem.status = skipped ? "skipped" : "answered";
+      qItem.response = skipped ? null : (ans || "Confirmed");
+      qItem.resolved_at = now;
+      if (!q) {
+        appendActivity(
+          state,
+          "answer",
+          skipped
+            ? `Founder skipped ${qItem.title}`
+            : ans
+              ? `Founder noted on ${qItem.title}: "${ans.slice(0, 100)}"`
+              : `Founder confirmed ${qItem.title}`
+        );
+      }
+    }
+
     if (state.status !== "completed") {
       state.status = hasOpenQuestions(state) ? "needs_input" : "active";
     }

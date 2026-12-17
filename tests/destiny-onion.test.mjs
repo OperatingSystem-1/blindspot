@@ -192,7 +192,7 @@ test("Live session lifecycle: create -> guide -> layer stream -> blank-filling Q
   assert.equal(afterLayer.state.layers.L3.k_obs, 2);
   assert.equal(afterLayer.state.preliminary_score.layers_scored, 1);
 
-  // 4. Agent asks a blank-filling question on the page
+  // 4. Agent asks two blank-filling questions -> queued FIFO after layer finding
   const qRes = await worker.fetch(
     new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/event`, {
       method: "POST",
@@ -210,7 +210,21 @@ test("Live session lifecycle: create -> guide -> layer stream -> blank-filling Q
   assert.equal(afterQ.state.status, "needs_input");
   assert.equal(afterQ.state.questions.length, 1);
 
-  // 5. Founder answers directly on the page
+  await worker.fetch(
+    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/event`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "ask_question",
+        question_id: "q_objection",
+        layer_id: "L3",
+        question: "What is the top reason prospects say no?"
+      })
+    }),
+    env
+  );
+
+  // 5. Founder answers first question and skips second question one by one
   const ansRes = await worker.fetch(
     new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/answers`, {
       method: "POST",
@@ -220,14 +234,26 @@ test("Live session lifecycle: create -> guide -> layer stream -> blank-filling Q
     env
   );
   const afterAns = await ansRes.json();
-  assert.equal(afterAns.state.status, "active");
+  assert.equal(afterAns.state.status, "needs_input");
 
-  // 6. Agent reads founder answer
+  const skipRes = await worker.fetch(
+    new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/answers`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question_id: "q_objection", skipped: true })
+    }),
+    env
+  );
+  const afterSkip = await skipRes.json();
+  assert.equal(afterSkip.state.status, "active");
+
+  // 6. Agent reads founder answers (answered + skipped both resolved)
   const readAns = await (
     await worker.fetch(new Request(`https://onion.mitosislabs.ai/api/sessions/${sid}/answers`), env)
   ).json();
   assert.equal(readAns.unanswered_count, 0);
   assert.equal(readAns.questions[0].answer, "$120k cash, $15k/mo burn");
+  assert.equal(readAns.questions[1].skipped, true);
 
   // 7. Compute Destiny v2.5 locally via CLI --compute and push brief_complete
   const cliProc = spawn(process.execPath, [BIN_PATH, "--compute"], { stdio: ["pipe", "pipe", "pipe"] });

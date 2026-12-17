@@ -688,19 +688,24 @@ export async function handleMcpRequest(message, context = {}) {
           return ok(id, toolReply(`Session ${targetSession} not found.`, undefined, true));
         }
         const lines = (data.questions || []).map((q) =>
-          q.answer
-            ? `- [${q.layer_id || "General"}] ${q.question}\n  Answer: ${q.answer}`
-            : `- [${q.layer_id || "General"}] ${q.question}\n  Status: Waiting for founder reply on page`
+          q.skipped
+            ? `- [${q.layer_id || "General"}] ${q.question}\n  Status: Skipped by founder (proceed without waiting)`
+            : q.answer
+              ? `- [${q.layer_id || "General"}] ${q.question}\n  Answer: ${q.answer}`
+              : `- [${q.layer_id || "General"}] ${q.question}\n  Status: Waiting for founder reply on page`
         );
-        return ok(
-          id,
-          toolReply(
-            lines.length
-              ? `# Founder Answers (${data.session_id})\nUnanswered: ${data.unanswered_count}\n\n${lines.join("\n")}`
-              : `No questions posted yet for session ${data.session_id}.`,
-            data
-          )
+        const noteLines = (data.layer_notes || []).map(
+          (n) => `- [${n.layer_id}] Founder note: ${n.note}`
         );
+        const blocks = [
+          lines.length
+            ? `# Founder Answers (${data.session_id})\nUnanswered: ${data.unanswered_count}\n\n${lines.join("\n")}`
+            : `No questions posted yet for session ${data.session_id}.`
+        ];
+        if (noteLines.length) {
+          blocks.push("\n## Founder Notes on Layer Findings\n" + noteLines.join("\n"));
+        }
+        return ok(id, toolReply(blocks.join("\n"), data));
       }
 
       if (name === "compare_strategy_paths") {

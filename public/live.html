@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#151413" />
+  <title>Live Onion Score | Paste prompt to your agent</title>
+  <meta name="description" content="Paste this prompt to your agent and watch your Onion Score populate in real time as you answer or skip each item one by one." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="" width="24" height="24" />
+        <span>Onion Score</span>
+      </a>
+      <div class="live-header-status">
+        <span class="status-dot waiting" id="session-status-dot"></span>
+        <span class="mono" id="session-status-label" style="font-size:0.78rem;color:var(--muted)">Waiting for your agent...</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button id="new-session-btn" class="btn btn-sm" type="button">New session</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="live-page-main">
+    <div class="container">
+      <!-- Step 1: Prompt Card (automatically collapses once agent connects so the 1-by-1 flow takes focus) -->
+      <section class="prompt-panel" id="prompt-panel">
+        <div class="prompt-panel-head">
+          <div>
+            <p class="kicker" style="margin-bottom:8px">Local Compute · Destiny v2.5</p>
+            <h1 class="prompt-heading">Paste this prompt to your agent and see your onion score populate in real time.</h1>
+          </div>
+          <div class="prompt-actions">
+            <button id="copy-prompt-btn" class="btn btn-primary" type="button">Copy prompt</button>
+            <button id="toggle-prompt-btn" class="btn btn-sm" type="button" hidden>Hide prompt</button>
+          </div>
+        </div>
+
+        <div id="prompt-collapsible">
+          <pre id="agent-prompt-box" class="prompt-box" aria-label="Prompt to paste to your AI agent">Creating your live session...</pre>
+          <div class="prompt-foot">
+            <span class="mono muted" id="session-meta-line">Runs Destiny v2.5 locally on your machine</span>
+            <details class="mcp-details">
+              <summary class="mono">Optional: connect MCP directly</summary>
+              <div class="mcp-details-body">
+                <pre id="mcp-install-snippet" class="code-mini"></pre>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Live Workspace: Left = One-by-One Interactive Spotlight, Right = Live Populating Onion Score -->
+      <div class="live-flow-grid">
+        <!-- Left / Center: One-by-One Interactive Spotlight -->
+        <section class="spotlight-column" aria-live="polite">
+          <!-- Active Single Item Card (only the FIRST pending item is shown) -->
+          <div id="spotlight-card" class="spotlight-card">
+            <div class="spotlight-empty" id="spotlight-waiting">
+              <p class="kicker" style="margin-bottom:8px">Live Feed</p>
+              <h2 id="waiting-headline">Waiting for your agent to connect...</h2>
+              <p class="muted" id="waiting-sub">
+                Copy the prompt above and paste it into Claude Code, Cursor, Codex, Windsurf, or Antigravity. As your agent inspects your files, items will pop up here one by one for you to answer or skip.
+              </p>
+            </div>
+
+            <div id="spotlight-item" hidden>
+              <div class="spotlight-top">
+                <div class="spotlight-badges">
+                  <span class="layer-badge mono" id="item-layer-badge">L1</span>
+                  <span class="mono muted" id="item-kind-label" style="font-size:0.75rem">Question</span>
+                </div>
+                <span class="queue-pill mono" id="queue-counter-pill" hidden></span>
+              </div>
+
+              <h2 class="spotlight-question" id="item-question-text"></h2>
+              <p class="spotlight-context" id="item-context-text" hidden></p>
+
+              <ul class="spotlight-evidence" id="item-evidence-list" hidden></ul>
+
+              <form id="spotlight-form" class="spotlight-form">
+                <input
+                  id="spotlight-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Type your answer..."
+                  aria-label="Your answer"
+                />
+                <div class="spotlight-actions">
+                  <button id="spotlight-answer-btn" class="btn btn-primary" type="submit">Answer</button>
+                  <button id="spotlight-skip-btn" class="btn" type="button">Skip</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Final Destiny v2.5 Brief (appears once computed and queue is clear, or accessible below) -->
+          <div id="final-brief-card" class="panel" hidden style="margin-top:20px">
+            <p class="kicker" style="margin-bottom:8px">Destiny v2.5 Reality Check Complete</p>
+            <p id="final-verdict" class="verdict-copy"></p>
+
+            <div class="report-link-bar" id="final-report-bar" hidden>
+              <span>Shareable report:</span>
+              <a id="final-report-link" href="#" target="_blank" rel="noopener"></a>
+              <button id="copy-report-url-btn" class="btn btn-sm" type="button" style="margin-left:auto">Copy URL</button>
+            </div>
+
+            <div class="live-subhead">Top Bottleneck (Global Sobol Sensitivity)</div>
+            <div id="final-sobol"></div>
+
+            <div class="live-subhead">Recommended Path (Destiny CRN)</div>
+            <div id="final-paths" class="path-list"></div>
+
+            <div class="live-subhead">Cheapest 7-Day Peel Experiment</div>
+            <div id="final-voi" class="voi-card"></div>
+
+            <div id="final-seal" class="seal-strip"></div>
+          </div>
+        </section>
+
+        <!-- Right: Live Populating Onion Score & Rings -->
+        <aside class="score-column">
+          <div class="panel">
+            <div class="score-header">
+              <div>
+                <p class="kicker" id="live-company-kicker" style="margin-bottom:6px">LIVE ONION SCORE</p>
+                <div class="score-big-row">
+                  <span class="score-number" id="live-score-value">--</span>
+                  <span class="score-denom">/ 100</span>
+                </div>
+                <p class="score-grade" id="live-score-grade">Populates in real time as your agent works.</p>
+              </div>
+              <div class="compute-pill mono" id="live-compute-badge">Local Compute</div>
+            </div>
+
+            <div id="live-onion-svg" class="onion-svg-wrap"></div>
+
+            <div class="live-subhead">Recent Agent Activity</div>
+            <div id="live-sources-strip" class="sources-strip" hidden></div>
+            <ul id="live-activity-feed" class="activity-feed"></ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <script src="/live.js" defer></script>
+</body>
+</html>
